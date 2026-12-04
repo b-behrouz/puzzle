@@ -61,7 +61,7 @@ def main():
             contents = archive.read(name)
             require(not any(needle and needle in contents for needle in secret_needles),
                     "Signing secret material found inside APK.")
-        require(archive.read("assets/public/index.html") == Path("puzzle-fantasy-mobile.html").read_bytes(),
+        require(archive.read("assets/public/index.html") == Path("www/index.html").read_bytes(),
                 "Bundled game differs from the original web game.")
     digest = hashlib.sha256(apk.read_bytes()).hexdigest()
     output.mkdir(parents=True, exist_ok=True)
