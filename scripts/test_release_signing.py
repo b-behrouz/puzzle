@@ -55,7 +55,8 @@ class SigningGates(unittest.TestCase):
                 archive.writestr(extra, extra_data)
 
     def verify_fixture(self, signature=None, badging=None):
-        (self.root / 'puzzle-fantasy-mobile.html').write_bytes(self.game)
+        (self.root / 'www').mkdir()
+        (self.root / 'www/index.html').write_bytes(self.game)
         (self.root / 'capacitor.config.json').write_text(json.dumps({
             'appId': 'ir.bbehrouz.tikechin', 'appName': 'تکه‌چین'
         }), encoding='utf-8')
