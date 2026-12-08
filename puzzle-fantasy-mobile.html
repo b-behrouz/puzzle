@@ -1015,7 +1015,11 @@ const PuzzleCore = (() => {
   function onUp(event){
     if(event.pointerId!==activePointer)return;
     if(pending){clearTimeout(pending.timer);pending=null}
-    scrollGesture=null;if(drag&&!drag.keyboard)finish(event.clientX,event.clientY);
+    scrollGesture=null;
+    if(drag&&!drag.keyboard){
+      move(event.clientX,event.clientY);
+      finish(event.clientX,event.clientY);
+    }
     if(game.hasPointerCapture(event.pointerId))game.releasePointerCapture(event.pointerId);activePointer=null;
   }
   game.addEventListener('pointerdown',onDown);game.addEventListener('pointermove',onMove);game.addEventListener('pointerup',onUp);game.addEventListener('pointercancel',cancelGesture);
@@ -1028,6 +1032,10 @@ const PuzzleCore = (() => {
   },{passive:false});
   game.addEventListener('keydown',event=>{
     if(!allowed())return;
+    if(event.repeat&&(event.key==='Enter'||event.key===' ')&&(drag?.keyboard||event.target.closest('[data-piece-id]'))){
+      event.preventDefault();
+      return;
+    }
     if(drag?.keyboard){
       if(event.key==='Escape'){event.preventDefault();cancelGesture();return}
       if(event.key==='Enter'||event.key===' '){event.preventDefault();finish(0,0,true);return}
