@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 
 const assets = new URL('../assets/puzzles/', import.meta.url);
 const template = new URL('../puzzle-fantasy-mobile.html', import.meta.url);
+const logoFile = new URL('../assets/branding/puzzlekhone-logo-512.png', import.meta.url);
 const musicFile = new URL('../assets/audio/tikechin-ambient-loop.mp3', import.meta.url);
 const catalogBlock = /\/\* puzzle-catalog:start \*\/[\s\S]*?\/\* puzzle-catalog:end \*\//;
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -35,6 +36,8 @@ export function buildGameHtml() {
   const inline = value => JSON.stringify(value).replaceAll('<', '\\u003c');
   const generated = `const puzzleCategories = ${inline(categories)};\nconst puzzles = ${inline(puzzles)};`;
   const music = readFileSync(musicFile).toString('base64');
+  const logo = readFileSync(logoFile).toString('base64');
   return html.replace(catalogBlock, () => generated)
+    .replace("logo:'data:image/png;base64,'", `logo:'data:image/png;base64,${logo}'`)
     .replace('src="data:audio/mpeg;base64,"', `src="data:audio/mpeg;base64,${music}"`);
 }
