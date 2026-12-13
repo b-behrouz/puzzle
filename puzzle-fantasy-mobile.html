@@ -138,21 +138,25 @@ button.wood:not(:disabled):active{transform:translateY(2px);box-shadow:inset 0 1
   background:linear-gradient(180deg,#0d2c279c,#132e2bd4 52%,#1d433887 76%,#102a25b0);
 }
 .game-toolbar{
-  flex:none;display:grid;grid-template-columns:48px 1fr 48px;align-items:center;justify-items:center;gap:8px;
+  direction:rtl;flex:none;display:grid;grid-template-columns:48px minmax(0,1fr) 44px 48px;
+  grid-template-areas:"back clock rotate pause" "preview preview hint hint";
+  align-items:center;justify-items:center;gap:clamp(7px,3svh,26px) 8px;
   margin:calc(15px + var(--top)) max(16px,var(--right)) 0 max(16px,var(--left));
 }
+#game-back{grid-area:back}
+#game-pause{grid-area:pause}
+#game-preview{grid-area:preview;justify-self:start}
+#game-hint{grid-area:hint;justify-self:end}
+#game-rotate{grid-area:rotate;width:44px;height:44px}
+#game-rotate .icon{width:19px;height:19px}
 .clock{
-  display:flex;align-items:center;justify-content:center;gap:8px;direction:rtl;min-height:40px;
+  grid-area:clock;display:flex;align-items:center;justify-content:center;gap:8px;direction:rtl;min-height:40px;
   padding:2px 13px;border-radius:9px;background:var(--wood-grain),linear-gradient(#845637,#5f412c);
 }
 .clock .icon{width:17px;height:17px;color:#e1ba7a}
 .clock time,.result-time time{font-variant-numeric:tabular-nums;unicode-bidi:isolate}
 .clock time{font-size:20px;font-weight:850;line-height:1.25}
-.game-tools{
-  flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 10px;
-  margin:clamp(7px,3svh,26px) max(16px,var(--right)) 0 max(16px,var(--left));
-}
-.game-reference{flex:0 0 100%;display:flex;justify-content:center;pointer-events:none}
+.game-reference{flex:none;display:flex;justify-content:center;pointer-events:none;margin-top:8px}
 .game-reference img{
   display:block;width:auto;height:auto;max-width:min(53.5%,244px);max-height:16svh;object-fit:contain;
   border:4px solid #ad794c;border-radius:10px;box-shadow:0 0 0 1px #432c20,0 4px 9px #102420aa;
@@ -225,7 +229,8 @@ button.wood:not(:disabled):active{transform:translateY(2px);box-shadow:inset 0 1
 .pause-dialog h2{margin:0 0 19px;font-weight:850}
 .pause-dialog button{width:100%;margin-bottom:6px}
 .pause-dialog .secondary{margin:8px 0 0}
-.game-page.is-complete .game-tools,.game-page.is-complete .tray-area{display:none}
+.game-page.is-complete :is(.game-reference,.tray-area,#game-preview,#game-hint,#game-rotate){display:none}
+.game-page.is-complete .game-toolbar{grid-template-areas:"back clock clock pause"}
 .game-page.is-complete #game-pause{visibility:hidden}
 .result-card{
   position:relative;flex:none;width:min(86%,339px);text-align:center;
@@ -256,7 +261,8 @@ button.wood:not(:disabled):active{transform:translateY(2px);box-shadow:inset 0 1
   .hero-mark{width:min(35vw,148px,27svh)}
   .landing-action{min-height:50px;font-size:17px}
   .game-toolbar{margin-top:calc(5px + var(--top))}
-  .game-tools{margin-top:5px}
+  .game-toolbar{row-gap:5px}
+  .game-reference{margin-top:5px}
   .game-reference img{max-height:13svh;border-width:3px}
   .tray-area{margin-bottom:calc(7px + var(--bottom))}
   .piece-tray{min-height:54px;border-width:4px;padding-block:2px}
@@ -270,20 +276,44 @@ button.wood:not(:disabled):active{transform:translateY(2px);box-shadow:inset 0 1
   .result-actions #result-next[hidden]+button{grid-column:1/-1}
   .result-actions .icon{width:16px;height:16px}
 }
-@media(orientation:landscape) and (max-height:540px){
-  .app{width:min(100%,810px)}
+@media(orientation:landscape){
+  .app.game-active{width:100%}
   .game-page{
-    display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,32%);
-    grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"toolbar toolbar" "board tools" "tray tray";
+    direction:ltr;display:grid;min-height:0;gap:8px 10px;
+    padding:calc(4px + var(--top)) max(8px,var(--right)) max(6px,var(--bottom)) max(8px,var(--left));
+    grid-template-columns:minmax(0,1fr) clamp(72px,12vw,112px);
+    grid-template-rows:auto minmax(0,1fr);grid-template-areas:"toolbar toolbar" "board tray";
   }
-  .game-toolbar{grid-area:toolbar}
-  .game-tools{grid-area:tools;align-self:center;justify-content:center;margin-inline:6px}
-  .game-reference{order:-1}
-  .game-reference img{max-width:100%;max-height:27svh}
-  .game-workspace{grid-area:board;height:100%;margin-inline:10px 0}
-  .tray-area{grid-area:tray;width:min(calc(100% - 32px),470px);max-width:calc(100% - var(--left) - var(--right));justify-self:center;margin-inline:0}
-  .game-page.is-complete{grid-template-areas:"toolbar toolbar" "board result" "board result"}
-  .result-card{grid-area:result;align-self:center;width:94%;margin:0 auto}
+  .game-toolbar{
+    grid-template-columns:44px max-content minmax(0,1fr) max-content 44px 44px;
+    grid-template-areas:"back clock preview hint rotate pause";grid-area:toolbar;margin:0;
+  }
+  .game-toolbar .icon-button,.game-toolbar .reference-button{height:44px}
+  .game-toolbar .icon-button{width:44px}
+  .game-toolbar .tool-button{min-height:44px}
+  #game-preview{justify-self:center}
+  .game-reference{display:none}
+  .game-workspace{grid-area:board;min-width:0;margin:0}
+  .tray-area{display:flex;flex-direction:column;grid-area:tray;min-height:0;min-width:0;margin:0}
+  .tray-heading{direction:rtl;justify-content:center;min-height:20px;margin:0 0 4px;white-space:nowrap}
+  .tray-heading>span:first-child{display:none}
+  .piece-tray{
+    flex:1;min-height:0;min-width:0;overflow:hidden auto;padding:5px;
+    overscroll-behavior-x:auto;overscroll-behavior-y:contain;touch-action:pan-y;
+  }
+  .tray-row{flex-direction:column;width:100%;min-height:0}
+  .game-page.is-complete{
+    grid-template-columns:minmax(0,1fr) minmax(185px,33%);
+    grid-template-areas:"toolbar toolbar" "board result";
+  }
+  .game-page.is-complete .game-toolbar{
+    grid-template-columns:44px minmax(0,1fr) 44px;
+    grid-template-areas:"back clock pause";
+  }
+  .result-card{direction:rtl;grid-area:result;align-self:center;width:100%;margin:0}
+  .game-dialog{direction:rtl}
+}
+@media(orientation:landscape) and (max-height:540px){
   .category-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(prefers-reduced-motion:reduce){
@@ -306,6 +336,9 @@ button.wood:not(:disabled):active{transform:translateY(2px);box-shadow:inset 0 1
   </defs>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
   <symbol id="i-forward" viewBox="0 0 24 24"><path d="M20 12H5m6-6-6 6 6 6"/></symbol>
+  <symbol id="i-rotate" viewBox="0 0 24 24">
+    <path d="M10 3H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-4M8 17h3m1-9a5 5 0 0 1 8 4m-3-1 3 2 2-3"/>
+  </symbol>
   <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14"/></symbol>
   <symbol id="i-hint" viewBox="0 0 24 24"><path d="M9 18h6m-5 3h4M8 14a6 6 0 1 1 8 0c-1 1-1 2-1 2H9s0-1-1-2Z"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
@@ -361,15 +394,14 @@ button.wood:not(:disabled):active{transform:translateY(2px);box-shadow:inset 0 1
       <button class="wood icon-button" id="game-back" type="button" aria-label="بازگشت به پازل‌ها"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button>
       <div class="wood clock" aria-label="زمان بازی"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><time id="game-time" dir="ltr">۰۰:۰۰</time></div>
       <button class="wood icon-button" id="game-pause" type="button" aria-label="توقف بازی"><svg class="icon" aria-hidden="true"><use href="#i-pause"/></svg></button>
-    </nav>
-    <div class="game-tools">
+      <button class="wood icon-button" id="game-rotate" type="button" aria-label="نمای افقی"><svg class="icon" aria-hidden="true"><use href="#i-rotate"/></svg></button>
       <button class="reference-button" id="game-preview" type="button" aria-label="مشاهده تصویر کامل">
         <img id="game-thumbnail" alt="" draggable="false"><svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg>
       </button>
       <button class="wood tool-button" id="game-hint" type="button" aria-label="راهنما"><svg class="icon" aria-hidden="true"><use href="#i-hint"/></svg><span>راهنما</span></button>
-      <div class="game-reference">
-        <img id="game-reference-image" alt="تصویر مرجع پازل" draggable="false">
-      </div>
+    </nav>
+    <div class="game-reference">
+      <img id="game-reference-image" alt="تصویر مرجع پازل" draggable="false">
     </div>
     <div id="game-workspace" class="game-workspace" tabindex="0" aria-label="میز جورچین">
       <svg id="game-board" class="game-board" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="محل چیدن قطعات"></svg>
@@ -682,11 +714,60 @@ const PuzzleCore = (() => {
   let placedLayer, freeLayer, hintLayer, activePointer=null;
   let clockStartedAt=null,clockHeartbeat=null,completionTimer=null,completionPhotoTimer=null,resultShown=false,resultNavigationLocked=false;
   const elements=new Map(), trayButtons=new Map();
-  const wideShort=matchMedia('(orientation:landscape) and (max-height:540px)');
+  const landscape=matchMedia('(orientation:landscape)'), rotateButton=$('game-rotate');
+  const nativeOrientation=window.Capacitor?.Plugins?.GameOrientation;
+  let rotationTicket=0, rotating=false, rotationTimer, webLockRequested=false;
+  let layoutLandscape=landscape.matches;
+
+  function syncRotation(){
+    rotateButton.setAttribute('aria-label',landscape.matches?'بازگشت به نمای عمودی':'نمای افقی');
+  }
+  function finishRotation(ticket,wantsLandscape){
+    if(ticket!==rotationTicket||game.hidden)return;
+    rotating=false;
+    if(landscape.matches!==wantsLandscape)notify(wantsLandscape?'گوشی را افقی بگیر':'گوشی را عمودی بگیر');
+  }
+  function unlockBrowserOrientation(){
+    try{screen.orientation?.unlock?.()}catch{/* Browser orientation remains under the user's control. */}
+  }
+  async function rotateGame(){
+    if(!allowed()||rotating)return;
+    cancelGesture();
+    const ticket=++rotationTicket,wantsLandscape=!landscape.matches;
+    rotating=true;
+    try{
+      if(nativeOrientation)await nativeOrientation.setOrientation({landscape:wantsLandscape});
+      else if(screen.orientation?.lock){
+        webLockRequested=true;
+        await screen.orientation.lock(wantsLandscape?'landscape':'portrait');
+        if(ticket!==rotationTicket&&!webLockRequested)unlockBrowserOrientation();
+      }else{
+        finishRotation(ticket,wantsLandscape);
+        return;
+      }
+      if(ticket!==rotationTicket)return;
+      if(landscape.matches===wantsLandscape)finishRotation(ticket,wantsLandscape);
+      else rotationTimer=setTimeout(()=>finishRotation(ticket,wantsLandscape),700);
+    }catch{
+      finishRotation(ticket,wantsLandscape);
+    }
+  }
+  function resetOrientation(){
+    ++rotationTicket;
+    rotating=false;
+    clearTimeout(rotationTimer);
+    if(nativeOrientation)nativeOrientation.setOrientation({landscape:false}).catch(()=>{});
+    else if(webLockRequested){
+      webLockRequested=false;
+      unlockBrowserOrientation();
+    }
+  }
+  rotateButton.addEventListener('click',rotateGame);
   function svg(tag,attrs={}){const node=document.createElementNS(NS,tag);for(const [key,value] of Object.entries(attrs))node.setAttribute(key,value);return node}
   function show(screen,name){
     clearToast();
     for(const element of [homeScreen,categoryScreen,selection,game])element.hidden=element!==screen;
+    game.closest('main').classList.toggle('game-active',screen===game);
     appState.screen=name;
     screen.scrollTop=0;
     enterScreen(screen);
@@ -824,10 +905,12 @@ const PuzzleCore = (() => {
     $('game-reference-image').src=puzzle.image;
     state=null;
     show(game,'game');
+    syncRotation();
     layoutBoard();
     state=restore(session,geometry);
     if(state.complete)state=PuzzleCore.create(puzzle.id,geometry);
     tray.scrollLeft=0;
+    tray.scrollTop=0;
     render();
     requestAnimationFrame(sizeTray);
     workspace.focus({preventScroll:true});
@@ -845,6 +928,7 @@ const PuzzleCore = (() => {
     if(preview.open)preview.close();
     if(pause.open)pause.close();
     show(selection,'selection');
+    resetOrientation();
     selection.scrollTop=galleryScroll;
     if(galleryFocus){
       const offset=galleryFocus.getBoundingClientRect();
@@ -912,7 +996,7 @@ const PuzzleCore = (() => {
     const rect=workspace.getBoundingClientRect();if(!rect.width||!rect.height)return;
     const g=geometry,m=g.margin,width=g.width+2*m;
     const height=Math.max(g.height+2*m,rect.height/rect.width*width);
-    const resultBelow=game.classList.contains('is-complete')&&!wideShort.matches;
+    const resultBelow=game.classList.contains('is-complete')&&!landscape.matches;
     const top=resultBelow?g.height+m-height:(g.height-height)/2;
     board.setAttribute('viewBox',`${-m} ${top} ${width} ${height}`);
     g.freeBounds={minX:0,maxX:g.width-g.cw,minY:Math.min(0,top+g.tab+12),maxY:Math.max(g.height-g.ch,top+height-g.ch-g.tab-12)};
@@ -920,15 +1004,21 @@ const PuzzleCore = (() => {
   }
   function sizeTray(){
     if(!geometry||game.hidden)return;
+    if(layoutLandscape!==landscape.matches){
+      layoutLandscape=landscape.matches;
+      cancelGesture();
+      tray.scrollLeft=0;
+      tray.scrollTop=0;
+    }
     layoutBoard();
     if(state?.complete)return;
     const g=geometry;
-    const usableWidth=Math.min(tray.clientWidth-14,430);
-    const slotWidth=Math.max(44,usableWidth/4.65-5);
+    const width=tray.clientWidth;
+    const slotWidth=Math.max(44,landscape.matches?width-10:Math.min(width-14,430)/4.65-5);
     const imageWidth=slotWidth-5;
     const imageHeight=imageWidth*(g.ch+g.tab*2+4)/(g.cw+g.tab*2+4);
     const slotHeight=Math.max(44,imageHeight);
-    $('tray-row').style.minHeight=slotHeight+'px';
+    $('tray-row').style.minHeight=landscape.matches?'':slotHeight+'px';
     for(const button of trayButtons.values()){
       const thumbnail=button.firstElementChild;
       button.style.width=slotWidth+'px';
@@ -938,6 +1028,11 @@ const PuzzleCore = (() => {
     }
   }
   new ResizeObserver(sizeTray).observe(workspace);
+  landscape.addEventListener('change',()=>{
+    syncRotation();
+    sizeTray();
+    requestAnimationFrame(sizeTray);
+  });
   function point(clientX,clientY){return new DOMPoint(clientX,clientY).matrixTransform(board.getScreenCTM().inverse())}
   function allowed(){return state&&!game.hidden&&!preview.open&&!pause.open&&!state.complete}
   function begin(id,clientX,clientY,source,keyboard=false){
@@ -954,16 +1049,19 @@ const PuzzleCore = (() => {
     drag={id,offset,origin,keyboard};elements.get(id).classList.add('grabbed');workspace.classList.add('dragging');
   }
   function move(clientX,clientY){if(!drag)return;const piece=state.pieces[drag.id],p=point(clientX,clientY);piece.x=p.x-drag.offset.x;piece.y=p.y-drag.offset.y;position(elements.get(piece.id),piece)}
-  function returnToTray(piece,clientX){
-    // Insert into the ordered row nearest the drop, preserving every other piece's slot.
+  function returnToTray(piece,clientX,clientY){
+    // Insert near the drop on the tray's physical scroll axis.
+    const [start,end]=landscape.matches?['top','bottom']:['left','right'];
+    const coordinate=landscape.matches?clientY:clientX;
     const bounds=tray.getBoundingClientRect();
     const neighbors=[...trayButtons.entries()].filter(([id,button])=>id!==piece.id&&!button.hidden).map(([id,button])=>{
-      const r=button.getBoundingClientRect();return {id,center:r.left+r.width/2,visible:r.right>bounds.left&&r.left<bounds.right};
+      const rect=button.getBoundingClientRect();
+      return {id,center:(rect[start]+rect[end])/2,visible:rect[end]>bounds[start]&&rect[start]<bounds[end]};
     });
     const visible=neighbors.filter(item=>item.visible),choices=visible.length?visible:neighbors;
-    const nearest=choices.sort((a,b)=>Math.abs(a.center-clientX)-Math.abs(b.center-clientX))[0];
+    const nearest=choices.sort((a,b)=>Math.abs(a.center-coordinate)-Math.abs(b.center-coordinate))[0];
     const order=state.order.filter(id=>id!==piece.id);
-    if(nearest){const index=order.indexOf(nearest.id)+(clientX>=nearest.center?1:0);order.splice(index,0,piece.id)}else order.push(piece.id);
+    if(nearest){const index=order.indexOf(nearest.id)+(coordinate>=nearest.center?1:0);order.splice(index,0,piece.id)}else order.push(piece.id);
     state.order=order;piece.zone='tray';piece.x=0;piece.y=0;
   }
   function finish(clientX,clientY,keyboard=false){
@@ -972,7 +1070,7 @@ const PuzzleCore = (() => {
     const center=new DOMPoint(piece.x+geometry.cw/2,piece.y+geometry.ch/2).matrixTransform(board.getScreenCTM());
     const insideTray=(x,y)=>x>=trayRect.left&&x<=trayRect.right&&y>=trayRect.top&&y<=trayRect.bottom;
     if(!keyboard&&(insideTray(clientX,clientY)||insideTray(center.x,center.y)||clientX<rect.left||clientX>rect.right||clientY<rect.top||clientY>rect.bottom)){
-      returnToTray(piece,clientX);returned=true;
+      returnToTray(piece,clientX,clientY);returned=true;
     }
     else {
       snapped=PuzzleCore.settle(piece,geometry);
@@ -997,7 +1095,10 @@ const PuzzleCore = (() => {
     }
   }
   function cancelGesture(){
-    if(pending?.timer)clearTimeout(pending.timer);pending=null;scrollGesture=null;activePointer=null;
+    if(pending?.timer)clearTimeout(pending.timer);
+    const pointer=activePointer;
+    pending=null;scrollGesture=null;activePointer=null;
+    if(pointer!==null&&game.hasPointerCapture(pointer))game.releasePointerCapture(pointer);
     if(drag){Object.assign(state.pieces[drag.id],drag.origin);drag=null;workspace.classList.remove('dragging');render();remember()}
   }
   function onDown(event){
@@ -1006,34 +1107,45 @@ const PuzzleCore = (() => {
     const id=Number(sourceNode.dataset.pieceId);if(state.pieces[id].zone==='placed')return;
     const source=sourceNode.closest('.tray-slot')?'tray':'board';
     event.preventDefault();activePointer=event.pointerId;game.setPointerCapture(event.pointerId);
-    const gesture={id,source,pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,x:event.clientX,y:event.clientY,initialScroll:tray.scrollLeft};
+    const gesture={id,source,pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,x:event.clientX,y:event.clientY,axis:landscape.matches?'scrollTop':'scrollLeft',initialScroll:tray[landscape.matches?'scrollTop':'scrollLeft']};
     if(source==='tray'&&event.pointerType==='touch'){
       pending=gesture;gesture.timer=setTimeout(()=>{if(pending===gesture){begin(id,gesture.startX,gesture.startY,source);move(gesture.x,gesture.y);pending=null}},150);
     }else begin(id,event.clientX,event.clientY,source);
   }
   function onMove(event){
     if(event.pointerId!==activePointer)return;
+    if(layoutLandscape!==landscape.matches){cancelGesture();return}
     if(pending&&pending.pointerId===event.pointerId){
       const p=pending;p.x=event.clientX;p.y=event.clientY;const dx=p.x-p.startX,dy=p.y-p.startY;
-      if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.3){clearTimeout(p.timer);scrollGesture=p;pending=null;tray.scrollLeft=p.initialScroll-dx}
-      else if(Math.abs(dy)>7){clearTimeout(p.timer);pending=null;begin(p.id,p.startX,p.startY,p.source);move(event.clientX,event.clientY)}
-    }else if(scrollGesture&&scrollGesture.pointerId===event.pointerId)tray.scrollLeft=scrollGesture.initialScroll-(event.clientX-scrollGesture.startX);
+      const vertical=p.axis==='scrollTop',along=vertical?dy:dx,cross=vertical?dx:dy;
+      if(Math.abs(along)>8&&Math.abs(along)>Math.abs(cross)*1.3){
+        clearTimeout(p.timer);scrollGesture=p;pending=null;tray[p.axis]=p.initialScroll-along;
+      }else if(vertical?cross<-7:Math.abs(cross)>7){
+        clearTimeout(p.timer);pending=null;begin(p.id,p.startX,p.startY,p.source);move(event.clientX,event.clientY);
+      }
+    }else if(scrollGesture&&scrollGesture.pointerId===event.pointerId){
+      const p=scrollGesture;
+      const along=p.axis==='scrollTop'?event.clientY-p.startY:event.clientX-p.startX;
+      tray[p.axis]=p.initialScroll-along;
+    }
     else if(drag&&!drag.keyboard){event.preventDefault();move(event.clientX,event.clientY)}
   }
   function onUp(event){
     if(event.pointerId!==activePointer)return;
+    if(layoutLandscape!==landscape.matches){cancelGesture();return}
     if(pending){clearTimeout(pending.timer);pending=null}
     scrollGesture=null;
     if(drag&&!drag.keyboard){
       move(event.clientX,event.clientY);
       finish(event.clientX,event.clientY);
     }
-    if(game.hasPointerCapture(event.pointerId))game.releasePointerCapture(event.pointerId);activePointer=null;
+    activePointer=null;
+    if(game.hasPointerCapture(event.pointerId))game.releasePointerCapture(event.pointerId);
   }
   game.addEventListener('pointerdown',onDown);game.addEventListener('pointermove',onMove);game.addEventListener('pointerup',onUp);game.addEventListener('pointercancel',cancelGesture);
-  game.addEventListener('lostpointercapture',()=>{if(drag&&!drag.keyboard)cancelGesture()});
+  game.addEventListener('lostpointercapture',event=>{if(activePointer===event.pointerId)cancelGesture()});
   tray.addEventListener('wheel',event=>{
-    if(!allowed()||event.ctrlKey||Math.abs(event.deltaX)>=Math.abs(event.deltaY))return;
+    if(!allowed()||landscape.matches||event.ctrlKey||Math.abs(event.deltaX)>=Math.abs(event.deltaY))return;
     const unit=event.deltaMode===1?16:event.deltaMode===2?tray.clientWidth:1;
     tray.scrollLeft+=event.deltaY*unit;
     event.preventDefault();
@@ -1058,7 +1170,7 @@ const PuzzleCore = (() => {
     if(!allowed())return;cancelGesture();clearHint();const piece=state.pieces.find(item=>item.zone!=='placed');if(!piece)return;
     const {col,row}=PuzzleCore.cell(piece.id,geometry);
     const correct=PuzzleCore.target(piece,geometry),path=svg('path',{d:PuzzleCore.path(col,row,geometry),transform:`translate(${correct.x} ${correct.y})`,'class':'hint-target'});hintLayer.append(path);
-    const button=trayButtons.get(piece.id);if(button){button.classList.add('hinted');button.scrollIntoView({block:'nearest',inline:'center',behavior:reduced.matches?'instant':'smooth'})}
+    const button=trayButtons.get(piece.id);if(button){button.classList.add('hinted');button.scrollIntoView({block:landscape.matches?'center':'nearest',inline:landscape.matches?'nearest':'center',behavior:reduced.matches?'instant':'smooth'})}
     else elements.get(piece.id)?.classList.add('hinted');
     hintTimer=setTimeout(clearHint,2200);
   });
