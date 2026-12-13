@@ -42,7 +42,14 @@
           "width": 504,
           "height": 336,
           "bytes": 88680,
-          "sha256": "778cd6f97c34c4680124887973087bf7b1fd69e8f839a5ffb2022174593e8d4e"
+          "sha256": "778cd6f97c34c4680124887973087bf7b1fd69e8f839a5ffb2022174593e8d4e",
+          "playImage": {
+            "file": "play/nature/nature-golden-stream.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": 281780,
+            "sha256": "27737e7d390a81df5475e7c88c684d7768f5c1967b887fdc8887646310386565"
+          }
         },
         {
           "slot": 3,
@@ -53,7 +60,14 @@
           "width": 504,
           "height": 336,
           "bytes": 83218,
-          "sha256": "dd0efb97c4314293cd3bfaaf5b164fdcb90850df87c51f47b7e80155e89a63e1"
+          "sha256": "dd0efb97c4314293cd3bfaaf5b164fdcb90850df87c51f47b7e80155e89a63e1",
+          "playImage": {
+            "file": "play/nature/nature-desert-arch.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": 253202,
+            "sha256": "1746b7ab819c8c79790bdc33c46d0894608ebd617d57f2c40fd75603a4c7e51d"
+          }
         },
         {
           "slot": 4,
@@ -64,7 +78,14 @@
           "width": 504,
           "height": 336,
           "bytes": 78058,
-          "sha256": "3f8559bcd550ee6b66a0cbfc540454483b99a493240123e3569bc240bfec9cca"
+          "sha256": "3f8559bcd550ee6b66a0cbfc540454483b99a493240123e3569bc240bfec9cca",
+          "playImage": {
+            "file": "play/nature/nature-alpine-lake.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": 239724,
+            "sha256": "3c9c0d8ecd02594a945ef12bb7a3108d647f32dc73117e0be94d6136ec46a110"
+          }
         },
         {
           "slot": 5,
@@ -75,7 +96,14 @@
           "width": 504,
           "height": 336,
           "bytes": 85358,
-          "sha256": "2479ef4e85bd475eeb2714df44eb648f4a3956b445323202673799f52c8c0e7f"
+          "sha256": "2479ef4e85bd475eeb2714df44eb648f4a3956b445323202673799f52c8c0e7f",
+          "playImage": {
+            "file": "play/nature/nature-sea-cliffs.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": 267152,
+            "sha256": "00cc6ebf619fec433871b35a6e712f77454a1ed89426300afad81f164f77db28"
+          }
         },
         {
           "slot": 6,
@@ -86,7 +114,14 @@
           "width": 504,
           "height": 336,
           "bytes": 82428,
-          "sha256": "0c49132533ef1a06ee0c3b3abbdd306be9c6997d3ae0ebbf54ae8994121cb835"
+          "sha256": "0c49132533ef1a06ee0c3b3abbdd306be9c6997d3ae0ebbf54ae8994121cb835",
+          "playImage": {
+            "file": "play/nature/nature-fern-waterfall.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": 263694,
+            "sha256": "627901caf41e09223a4149a077f213464078a1e0fcca79b4bdbec1ed3ca0a756"
+          }
         },
         {
           "slot": 7,
@@ -97,7 +132,14 @@
           "width": 504,
           "height": 336,
           "bytes": 82392,
-          "sha256": "8aecafe79e47a317c2a008ce7e71b52db1be19d054b4e76f15e10a5c777de2cd"
+          "sha256": "8aecafe79e47a317c2a008ce7e71b52db1be19d054b4e76f15e10a5c777de2cd",
+          "playImage": {
+            "file": "play/nature/nature-sunset-hills.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": 253198,
+            "sha256": "0c7e841af005f5f437860bbe1c88d7847daa7be32e8f6c97c6460a2d50c5b8a3"
+          }
         },
         {
           "slot": 8,
@@ -108,7 +150,14 @@
           "width": 504,
           "height": 336,
           "bytes": 63118,
-          "sha256": "7e9ec626a4e79fe515984b5d627ceba1caa51c199ac702d52093c8a0051d15ab"
+          "sha256": "7e9ec626a4e79fe515984b5d627ceba1caa51c199ac702d52093c8a0051d15ab",
+          "playImage": {
+            "file": "play/nature/nature-dune-acacia.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": 188856,
+            "sha256": "cea680463b2009b1a1ae8a3ab05115e2cd753e9c38cc347734a662610f254e4c"
+          }
         },
         {
           "slot": 9,
@@ -119,7 +168,14 @@
           "width": 504,
           "height": 336,
           "bytes": 79686,
-          "sha256": "d2bfe5cce94de1ad97dc62cd7e7f268bbcb4ad61a14eb7d848f19e0a67260541"
+          "sha256": "d2bfe5cce94de1ad97dc62cd7e7f268bbcb4ad61a14eb7d848f19e0a67260541",
+          "playImage": {
+            "file": "play/nature/nature-volcano-island.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": 244246,
+            "sha256": "a07e2f9324f90aff17f95478e97b48b3fb85200fe55e4be930722d7c60c19d38"
+          }
         },
         {
           "slot": 10,
@@ -130,7 +186,14 @@
           "width": 504,
           "height": 336,
           "bytes": 86300,
-          "sha256": "b470215d3f9903505bb55bc75678519616631d6ba263de368a2d0c370c5b7fe9"
+          "sha256": "b470215d3f9903505bb55bc75678519616631d6ba263de368a2d0c370c5b7fe9",
+          "playImage": {
+            "file": "play/nature/nature-dragonfly-pond.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": 275360,
+            "sha256": "cdafa79dd3086c14fb0f45f019192cb67ae8cbd033d06a11f6a96172e94de0e9"
+          }
         }
       ]
     },
@@ -169,7 +232,14 @@
           "width": 504,
           "height": 336,
           "bytes": 75002,
-          "sha256": "2f94dabd1bc0f4ef5cb56f80fc17329c1e8e6ff0174bf35a24022a3c2c12b08c"
+          "sha256": "2f94dabd1bc0f4ef5cb56f80fc17329c1e8e6ff0174bf35a24022a3c2c12b08c",
+          "playImage": {
+            "file": "play/animals/animals-red-fox.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": 226392,
+            "sha256": "79400cbaa4fffefe914dbd657f27a466096d4976c09e808a5f47452d3de9dde8"
+          }
         },
         {
           "slot": 4,
@@ -180,7 +250,14 @@
           "width": 504,
           "height": 336,
           "bytes": 81322,
-          "sha256": "72f4d25a47b84eff72fa9fd65fde90525c078fe6dc384ce9b12b1f3409bf6207"
+          "sha256": "72f4d25a47b84eff72fa9fd65fde90525c078fe6dc384ce9b12b1f3409bf6207",
+          "playImage": {
+            "file": "play/animals/animals-sea-turtle.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": 246310,
+            "sha256": "1149551da25b4004cafe82ea5c46022076e79df59d579fdfb0a0ae6824bf88bf"
+          }
         },
         {
           "slot": 5,
@@ -191,7 +268,14 @@
           "width": 504,
           "height": 336,
           "bytes": 72926,
-          "sha256": "bb3dc559aa26b6b86bc80042b6c4634111b40c6b1f54df90698f411dd447f468"
+          "sha256": "bb3dc559aa26b6b86bc80042b6c4634111b40c6b1f54df90698f411dd447f468",
+          "playImage": {
+            "file": "play/animals/animals-snowy-owl.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": 215550,
+            "sha256": "600313a1500942aad1ab687769255231d64d2e96cd713f5b1c893dcba476afb3"
+          }
         },
         {
           "slot": 6,
@@ -202,7 +286,14 @@
           "width": 504,
           "height": 336,
           "bytes": 71652,
-          "sha256": "e5017180e333866a90c2d3bcf18d15f9bebebe020667908d888cec3dfe68e95b"
+          "sha256": "e5017180e333866a90c2d3bcf18d15f9bebebe020667908d888cec3dfe68e95b",
+          "playImage": {
+            "file": "play/animals/animals-kingfishers.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": 214028,
+            "sha256": "6a402083f32e6e41ac4892c658751fcbe6ba3ef13e01ab90071199dcfcd73226"
+          }
         },
         {
           "slot": 7,
@@ -213,7 +304,14 @@
           "width": 504,
           "height": 336,
           "bytes": 73066,
-          "sha256": "44601f03662816a7792e2d342bf95bea9a5396f8f9276817577053b0b62ecb27"
+          "sha256": "44601f03662816a7792e2d342bf95bea9a5396f8f9276817577053b0b62ecb27",
+          "playImage": {
+            "file": "play/animals/animals-panda-bamboo.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": 218322,
+            "sha256": "75caf08545d57362202fa33169ae0c6d0da06ea26d3d221be3e71ca31b4d55b4"
+          }
         },
         {
           "slot": 8,
@@ -224,7 +322,14 @@
           "width": 504,
           "height": 336,
           "bytes": 78352,
-          "sha256": "9f995d89f3ee758b8e2d8f587c2f432a6bafcd18efd64a5800bdf6dcc9a520d6"
+          "sha256": "9f995d89f3ee758b8e2d8f587c2f432a6bafcd18efd64a5800bdf6dcc9a520d6",
+          "playImage": {
+            "file": "play/animals/animals-forest-lynx.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": 233280,
+            "sha256": "e72879169edbd52799621893a19b4831d3564daa54500417194677e5c6b24dd5"
+          }
         },
         {
           "slot": 9,
@@ -235,7 +340,14 @@
           "width": 504,
           "height": 336,
           "bytes": 74708,
-          "sha256": "a3fcff48028240317c09c6edb972efa0839e5a98efff3754c4f59f267f7672ff"
+          "sha256": "a3fcff48028240317c09c6edb972efa0839e5a98efff3754c4f59f267f7672ff",
+          "playImage": {
+            "file": "play/animals/animals-brook-fawn.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": 221260,
+            "sha256": "e3807846b9dbcd600c9856f1b08f1dd55209eb95ac709fb6e688b8a9ee4a8dbf"
+          }
         },
         {
           "slot": 10,
@@ -246,7 +358,14 @@
           "width": 504,
           "height": 336,
           "bytes": 72788,
-          "sha256": "745718e2d39db3f98109922c44906ee8ed8e3e5775e2ae2cbceec79c88c6c993"
+          "sha256": "745718e2d39db3f98109922c44906ee8ed8e3e5775e2ae2cbceec79c88c6c993",
+          "playImage": {
+            "file": "play/animals/animals-coastal-puffins.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": 217112,
+            "sha256": "439e1bfea6249f17e5f0918c9d4d9e46d0bf770de026893a8541a4f901d8b005"
+          }
         }
       ]
     },
@@ -274,7 +393,14 @@
           "width": 504,
           "height": 336,
           "bytes": 70916,
-          "sha256": "53cd0e415b1abc9cff4de23628e43102e9b2cac3f0176904fc015a19ad6f6a1b"
+          "sha256": "53cd0e415b1abc9cff4de23628e43102e9b2cac3f0176904fc015a19ad6f6a1b",
+          "playImage": {
+            "file": "play/travel/travel-cappadocia-balloons.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": 206856,
+            "sha256": "069833c92b30ffc920d10937892cfea5863ddeb90698c8e7b7336194abca051d"
+          }
         },
         {
           "slot": 3,
@@ -285,7 +411,14 @@
           "width": 504,
           "height": 336,
           "bytes": 79234,
-          "sha256": "1f3171ace5d65e9640402ef0e8fa61bbd4dfcbfb59602f532c6dd65ca1ad03c8"
+          "sha256": "1f3171ace5d65e9640402ef0e8fa61bbd4dfcbfb59602f532c6dd65ca1ad03c8",
+          "playImage": {
+            "file": "play/travel/travel-venice-canal.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": 238696,
+            "sha256": "c466c735491ada39f503b1a0b24af7ce04d9d22cfbb3d8e5a3e79099ab456fee"
+          }
         },
         {
           "slot": 4,
@@ -296,7 +429,14 @@
           "width": 504,
           "height": 336,
           "bytes": 85048,
-          "sha256": "22daadaab108ef99f1ad9de7e1a4b58fd0d7b9eb266ba12f5e39787f17a5b596"
+          "sha256": "22daadaab108ef99f1ad9de7e1a4b58fd0d7b9eb266ba12f5e39787f17a5b596",
+          "playImage": {
+            "file": "play/travel/travel-swiss-train.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": 261890,
+            "sha256": "a07e88f39f69e659f4d388c0827f9ccf3ce8a9b0c0f3e4c73412d1356f32e9e8"
+          }
         },
         {
           "slot": 5,
@@ -307,7 +447,14 @@
           "width": 504,
           "height": 336,
           "bytes": 68208,
-          "sha256": "001338801322b6e2151c839037be5acefd4dfe959a2aa1e392dc30c95ccd422a"
+          "sha256": "001338801322b6e2151c839037be5acefd4dfe959a2aa1e392dc30c95ccd422a",
+          "playImage": {
+            "file": "play/travel/travel-yazd-lane.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": 202830,
+            "sha256": "684280a53248c156013f25ad10183ea6123ee891d76dab6402ab4d85d82093b9"
+          }
         },
         {
           "slot": 6,
@@ -318,7 +465,14 @@
           "width": 504,
           "height": 336,
           "bytes": 76280,
-          "sha256": "674d66717331fb49be5070ec23c0207e7c083da574062ce60c93a67d63bf1a8d"
+          "sha256": "674d66717331fb49be5070ec23c0207e7c083da574062ce60c93a67d63bf1a8d",
+          "playImage": {
+            "file": "play/travel/travel-machu-picchu.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": 231112,
+            "sha256": "25e2e0ecd66377ac4ca673f56242cb941274369f6db1198da285a7a8c79646d1"
+          }
         },
         {
           "slot": 7,
@@ -329,7 +483,14 @@
           "width": 504,
           "height": 336,
           "bytes": 73838,
-          "sha256": "ec7b6fea4417bd374f6a2cdbb2b71768cc1395c77071fc0ef182c076916900cb"
+          "sha256": "ec7b6fea4417bd374f6a2cdbb2b71768cc1395c77071fc0ef182c076916900cb",
+          "playImage": {
+            "file": "play/travel/travel-blue-city.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": 217684,
+            "sha256": "2a980f464c17b5ed221dca2bc60487487806924b2fa24d52e4328d98a85d1e1d"
+          }
         },
         {
           "slot": 8,
@@ -340,7 +501,14 @@
           "width": 504,
           "height": 336,
           "bytes": 87010,
-          "sha256": "bec745dc4e4bdd3195f3dc7b672654c4c102a5182c62f1a958762d5b1ca23be4"
+          "sha256": "bec745dc4e4bdd3195f3dc7b672654c4c102a5182c62f1a958762d5b1ca23be4",
+          "playImage": {
+            "file": "play/travel/travel-kyoto-pond.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": 262834,
+            "sha256": "b933eb55bdfd7182d59f60a2b8dfc3db732a692adbc20d0c38bf664333773a13"
+          }
         },
         {
           "slot": 9,
@@ -351,7 +519,14 @@
           "width": 504,
           "height": 336,
           "bytes": 76998,
-          "sha256": "864563b4e40678d9cedf670f3a4d25f335c7773d3d6f4ac315b03f715fc9bd46"
+          "sha256": "864563b4e40678d9cedf670f3a4d25f335c7773d3d6f4ac315b03f715fc9bd46",
+          "playImage": {
+            "file": "play/travel/travel-lisbon-tram.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": 236380,
+            "sha256": "226a53279d64d8a532e9fdd086b72f2a0514ec6153577b2a4e0e4592a0690bd3"
+          }
         },
         {
           "slot": 10,
@@ -362,7 +537,14 @@
           "width": 504,
           "height": 336,
           "bytes": 78438,
-          "sha256": "f4335bf2fcc95786ff757683fde42aa930a64eeb11ebf1cf7249aee0bb7f7c65"
+          "sha256": "f4335bf2fcc95786ff757683fde42aa930a64eeb11ebf1cf7249aee0bb7f7c65",
+          "playImage": {
+            "file": "play/travel/travel-norway-fjord.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": 241038,
+            "sha256": "1eb0719c69e8c04377e47b34ec4ed9c0f3e3915e3ae9e5691c4f798e9de40894"
+          }
         }
       ]
     },
@@ -390,7 +572,14 @@
           "width": 504,
           "height": 336,
           "bytes": 72082,
-          "sha256": "89b2f974de5e07ff020d0ed6680d2d9bfab0a54cd56cbbb4c2dbde0194e56043"
+          "sha256": "89b2f974de5e07ff020d0ed6680d2d9bfab0a54cd56cbbb4c2dbde0194e56043",
+          "playImage": {
+            "file": "play/food/food-saffron-tahdig.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": 210340,
+            "sha256": "b44b57dff0bdaa5fecefcea1a577bad8ee6cdcd3f3ede7432e1ed9668305d7f4"
+          }
         },
         {
           "slot": 3,
@@ -401,7 +590,14 @@
           "width": 504,
           "height": 336,
           "bytes": 65518,
-          "sha256": "6a50005aaa3ab201d6a6093381eafbef16cf45f1829fbdacf76ab42dabbe5ce8"
+          "sha256": "6a50005aaa3ab201d6a6093381eafbef16cf45f1829fbdacf76ab42dabbe5ce8",
+          "playImage": {
+            "file": "play/food/food-berry-yogurt.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": 190294,
+            "sha256": "856eee3bca8d84e2867a2a03937fed294ec872115cdbc9dc1285bcfd383f51c9"
+          }
         },
         {
           "slot": 4,
@@ -412,7 +608,14 @@
           "width": 504,
           "height": 336,
           "bytes": 66928,
-          "sha256": "9921871b9f23308d80967b04b79ea85562ca538ea40bb1d7fd809c98be95b514"
+          "sha256": "9921871b9f23308d80967b04b79ea85562ca538ea40bb1d7fd809c98be95b514",
+          "playImage": {
+            "file": "play/food/food-citrus-pomegranate.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": 196428,
+            "sha256": "8d3ecc07004a25ea260b16ddd54e772a37ad46c084047e57f2970158e165ecc8"
+          }
         },
         {
           "slot": 5,
@@ -423,7 +626,14 @@
           "width": 504,
           "height": 336,
           "bytes": 66590,
-          "sha256": "6f8f975173e86df27f00d530aafd74ae8bd633048f8e7d80bbae95ed53e9f901"
+          "sha256": "6f8f975173e86df27f00d530aafd74ae8bd633048f8e7d80bbae95ed53e9f901",
+          "playImage": {
+            "file": "play/food/food-ramen-bowls.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": 190452,
+            "sha256": "1737f5c022c8471d1944d7f19ac4413447525bb5a7ee1764d35aa741ecc50e10"
+          }
         },
         {
           "slot": 6,
@@ -434,7 +644,14 @@
           "width": 504,
           "height": 336,
           "bytes": 70950,
-          "sha256": "e7b0aee83b0481c29d50b35e4fdb7852179f6df58ba5c7b048be334b707b8516"
+          "sha256": "e7b0aee83b0481c29d50b35e4fdb7852179f6df58ba5c7b048be334b707b8516",
+          "playImage": {
+            "file": "play/food/food-garden-pizza.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": 210070,
+            "sha256": "ca70f5890b1098f771934aa2e4ca99ac9976c22abdbff726c02054b89e395afc"
+          }
         },
         {
           "slot": 7,
@@ -445,7 +662,14 @@
           "width": 504,
           "height": 336,
           "bytes": 71538,
-          "sha256": "f06ed3c195f85d5ff0d7fd1104854c103dee40fe41e057f586d9babe5377dc23"
+          "sha256": "f06ed3c195f85d5ff0d7fd1104854c103dee40fe41e057f586d9babe5377dc23",
+          "playImage": {
+            "file": "play/food/food-tea-baklava.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": 211998,
+            "sha256": "e5dbbbb8f22e26ff3e1712883727101bbd3e4795fd54f7705c7546074999ff2c"
+          }
         },
         {
           "slot": 8,
@@ -456,7 +680,14 @@
           "width": 504,
           "height": 336,
           "bytes": 69476,
-          "sha256": "8407acca4d94fda3310bf744b2a1d4abcb9f62f58e2a326694bad1dda9858720"
+          "sha256": "8407acca4d94fda3310bf744b2a1d4abcb9f62f58e2a326694bad1dda9858720",
+          "playImage": {
+            "file": "play/food/food-avocado-toast.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": 204164,
+            "sha256": "7fc7a2e24aa2a900aecf41621289444c5a3cdb0dc014052fbb1cbdfa927dac12"
+          }
         },
         {
           "slot": 9,
@@ -467,7 +698,14 @@
           "width": 504,
           "height": 336,
           "bytes": 71774,
-          "sha256": "990eac75c5214b787f3ab061e3df92db9899af090c5492c390934eb8f6007740"
+          "sha256": "990eac75c5214b787f3ab061e3df92db9899af090c5492c390934eb8f6007740",
+          "playImage": {
+            "file": "play/food/food-herb-salad.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": 216764,
+            "sha256": "75f23f77970c026bd8d3cb623e4fe3f17ddc9aac000f345879e86953a22e658f"
+          }
         },
         {
           "slot": 10,
@@ -478,7 +716,14 @@
           "width": 504,
           "height": 336,
           "bytes": 69284,
-          "sha256": "0163504097368c842c1766b622b3546cd3d50d2a2278fe35acefc5826b5b2b57"
+          "sha256": "0163504097368c842c1766b622b3546cd3d50d2a2278fe35acefc5826b5b2b57",
+          "playImage": {
+            "file": "play/food/food-blueberry-pancakes.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": 210432,
+            "sha256": "95a7e76621fdd5ead43a6a35d26ce0954ef521ace9b5547dfb90ba4a21e54d27"
+          }
         }
       ]
     },
@@ -506,7 +751,14 @@
           "width": 504,
           "height": 336,
           "bytes": 62334,
-          "sha256": "bb46093ed4ef8b6b82163814f3df6d74b4467af4bf9181d85007404591313908"
+          "sha256": "bb46093ed4ef8b6b82163814f3df6d74b4467af4bf9181d85007404591313908",
+          "playImage": {
+            "file": "play/flowers/flowers-red-poppies.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": 183686,
+            "sha256": "e86de74c86bd07a13671c627a82e1712376da4523bb36bd7b3ace792ade5e2a3"
+          }
         },
         {
           "slot": 3,
@@ -517,7 +769,14 @@
           "width": 504,
           "height": 336,
           "bytes": 74646,
-          "sha256": "c81ffa4b9c94db4e4af2be91eb827f08df158d373132a4ab3ea692869d5f37ee"
+          "sha256": "c81ffa4b9c94db4e4af2be91eb827f08df158d373132a4ab3ea692869d5f37ee",
+          "playImage": {
+            "file": "play/flowers/flowers-pond-irises.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": 220834,
+            "sha256": "f7078f3ce6718d83b1873cce15bdebc82e91516ce46b3a5f36ea53b6cbad3b57"
+          }
         },
         {
           "slot": 4,
@@ -528,7 +787,14 @@
           "width": 504,
           "height": 336,
           "bytes": 73302,
-          "sha256": "ea99d8859d2b2d8da4dceda6f81119b3e3414cda2a0946435abd3eb04416d3ad"
+          "sha256": "ea99d8859d2b2d8da4dceda6f81119b3e3414cda2a0946435abd3eb04416d3ad",
+          "playImage": {
+            "file": "play/flowers/flowers-orange-marigolds.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": 215578,
+            "sha256": "c71079c8385b7d4e1c492a1fe5a2a8ea461bc92a300de4ddaf37f288a6b541b5"
+          }
         },
         {
           "slot": 5,
@@ -539,7 +805,14 @@
           "width": 504,
           "height": 336,
           "bytes": 70920,
-          "sha256": "15330b29e28d4ac9f7bd9aa26d354c6b843d8d7a24477210f7301de00088c751"
+          "sha256": "15330b29e28d4ac9f7bd9aa26d354c6b843d8d7a24477210f7301de00088c751",
+          "playImage": {
+            "file": "play/flowers/flowers-golden-sunflowers.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": 205474,
+            "sha256": "6f30993c589a35a1348ec48a40720845af8207fced3cd8bf42158f1ba6a543dd"
+          }
         },
         {
           "slot": 6,
@@ -550,7 +823,14 @@
           "width": 504,
           "height": 336,
           "bytes": 67454,
-          "sha256": "6e1d3f61c6f2c62b317ab17361d6f83873d0509bc522f8bc0650632a7734cbd2"
+          "sha256": "6e1d3f61c6f2c62b317ab17361d6f83873d0509bc522f8bc0650632a7734cbd2",
+          "playImage": {
+            "file": "play/flowers/flowers-pink-magnolia.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": 196560,
+            "sha256": "25a2d3872eb2d32e71e34fe779bf97b3084404b41a586bcfaa073625efb1bca9"
+          }
         },
         {
           "slot": 7,
@@ -561,7 +841,14 @@
           "width": 504,
           "height": 336,
           "bytes": 81290,
-          "sha256": "dbbb337577fd63d6ce9f3a46bf07db818c1b3ebb774cb2ba3c1a19e3283cee72"
+          "sha256": "dbbb337577fd63d6ce9f3a46bf07db818c1b3ebb774cb2ba3c1a19e3283cee72",
+          "playImage": {
+            "file": "play/flowers/flowers-meadow-daisies.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": 242390,
+            "sha256": "f53e554c037d858bcf2ebdebd72a6df6a54f57f86387274bcb859605f84d1a5d"
+          }
         },
         {
           "slot": 8,
@@ -572,7 +859,14 @@
           "width": 504,
           "height": 336,
           "bytes": 71808,
-          "sha256": "ed1ea8f01d2b7e11764b7088c6314f8f8420a8dc187127b6355c3e141eab3b35"
+          "sha256": "ed1ea8f01d2b7e11764b7088c6314f8f8420a8dc187127b6355c3e141eab3b35",
+          "playImage": {
+            "file": "play/flowers/flowers-violet-pansies.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": 212122,
+            "sha256": "b95dbf60f9ccf2cc9d83aa92f9f32a9f537e97b73bd8c5f84952d758229fcc2b"
+          }
         },
         {
           "slot": 9,
@@ -583,7 +877,14 @@
           "width": 504,
           "height": 336,
           "bytes": 68518,
-          "sha256": "0592ffeee42e11eb28c6fa12100a48c9b43b180cfc1f59455189e422789b0fc9"
+          "sha256": "0592ffeee42e11eb28c6fa12100a48c9b43b180cfc1f59455189e422789b0fc9",
+          "playImage": {
+            "file": "play/flowers/flowers-bougainvillea-gate.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": 199100,
+            "sha256": "28d835c5a083b4e9432e66839165a0e044461dc5524ae3105c182c4e49ef0807"
+          }
         },
         {
           "slot": 10,
@@ -594,7 +895,14 @@
           "width": 504,
           "height": 336,
           "bytes": 59806,
-          "sha256": "0d48cc3a38ea92294338ad995ad94149469cd7161931e88ea93038c0830f38a8"
+          "sha256": "0d48cc3a38ea92294338ad995ad94149469cd7161931e88ea93038c0830f38a8",
+          "playImage": {
+            "file": "play/flowers/flowers-white-water-lilies.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": 168878,
+            "sha256": "bd90e63b12d42c7b813f4019305d496389028df7111a2e92e903bc03c220a625"
+          }
         }
       ]
     },
@@ -622,7 +930,14 @@
           "width": 504,
           "height": 336,
           "bytes": 84588,
-          "sha256": "1071f590d01678db62f2e67b7891ac56d9ea40f7ae610f315afa8ea8c1e2a2f4"
+          "sha256": "1071f590d01678db62f2e67b7891ac56d9ea40f7ae610f315afa8ea8c1e2a2f4",
+          "playImage": {
+            "file": "play/architecture/architecture-turquoise-dome.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": 259302,
+            "sha256": "b1e413b1bb829eb4f4126b2267cc20c164b7616323996b8b530005e36ccbacd2"
+          }
         },
         {
           "slot": 3,
@@ -633,7 +948,14 @@
           "width": 504,
           "height": 336,
           "bytes": 75360,
-          "sha256": "94be2b278cf8eae65265ba9bd4363faf4ba87fa081ce25673c9fce40d42f5c67"
+          "sha256": "94be2b278cf8eae65265ba9bd4363faf4ba87fa081ce25673c9fce40d42f5c67",
+          "playImage": {
+            "file": "play/architecture/architecture-mountain-monastery.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": 227822,
+            "sha256": "7a172fcb931cb5fdeeabcdf8edfb27faf21bd7ae0a1ab780829f11da0dacd23e"
+          }
         },
         {
           "slot": 4,
@@ -644,7 +966,14 @@
           "width": 504,
           "height": 336,
           "bytes": 88984,
-          "sha256": "fcffe849130dbfe966b26cfc64d35505f790fde014d1baf380e23cb975ddcea2"
+          "sha256": "fcffe849130dbfe966b26cfc64d35505f790fde014d1baf380e23cb975ddcea2",
+          "playImage": {
+            "file": "play/architecture/architecture-red-pagoda.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": 286648,
+            "sha256": "f057449bd65da14f39159cff7247cffcb3eac3e985b81be2246bf08daf622832"
+          }
         },
         {
           "slot": 5,
@@ -655,7 +984,14 @@
           "width": 504,
           "height": 336,
           "bytes": 78896,
-          "sha256": "c29c35e590d1ba0f9f449eb4a1d2261c27cfd2ce9ae4be4dda764a2b6fec56a2"
+          "sha256": "c29c35e590d1ba0f9f449eb4a1d2261c27cfd2ce9ae4be4dda764a2b6fec56a2",
+          "playImage": {
+            "file": "play/architecture/architecture-brick-windmill.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": 245884,
+            "sha256": "de1f2ac420864e9c4a971640daee23aee491e734071afd2235e464648d674c00"
+          }
         },
         {
           "slot": 6,
@@ -666,7 +1002,14 @@
           "width": 504,
           "height": 336,
           "bytes": 81960,
-          "sha256": "22687566dc6e058cdfc892d2d09e6e7869f41af428388bb135bb275f89239469"
+          "sha256": "22687566dc6e058cdfc892d2d09e6e7869f41af428388bb135bb275f89239469",
+          "playImage": {
+            "file": "play/architecture/architecture-sandstone-fort.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": 250896,
+            "sha256": "ed7c5e8ec4abe969697802f3ed7aa6ad910722cec56f6fd43f8cb3ab94a3c3ab"
+          }
         },
         {
           "slot": 7,
@@ -677,7 +1020,14 @@
           "width": 504,
           "height": 336,
           "bytes": 71016,
-          "sha256": "f2ffc603a4ebd29e9c013c06da79afae4bd46c756a6e93a801347b95f36da781"
+          "sha256": "f2ffc603a4ebd29e9c013c06da79afae4bd46c756a6e93a801347b95f36da781",
+          "playImage": {
+            "file": "play/architecture/architecture-coastal-lighthouse.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": 214012,
+            "sha256": "6d85627042e854e1c06d25ddcca8249c62c9601cab5fb8734115b6ad9054abcf"
+          }
         },
         {
           "slot": 8,
@@ -688,7 +1038,14 @@
           "width": 504,
           "height": 336,
           "bytes": 93136,
-          "sha256": "6da26c12f0f1e49b1a062f4d34c1682ccae259626eeb0e924ce09bc518af78ea"
+          "sha256": "6da26c12f0f1e49b1a062f4d34c1682ccae259626eeb0e924ce09bc518af78ea",
+          "playImage": {
+            "file": "play/architecture/architecture-art-nouveau-greenhouse.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": 306690,
+            "sha256": "348201b4d6aaa279277b836fcc330496f4f4ab262d9056743b403b152510bf33"
+          }
         },
         {
           "slot": 9,
@@ -699,7 +1056,14 @@
           "width": 504,
           "height": 336,
           "bytes": 79410,
-          "sha256": "60cbae69795eae1b3ed4f516624a907c125cc677617701ddeff116e0521fb63a"
+          "sha256": "60cbae69795eae1b3ed4f516624a907c125cc677617701ddeff116e0521fb63a",
+          "playImage": {
+            "file": "play/architecture/architecture-persian-windcatchers.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": 242742,
+            "sha256": "e6f3321e1ae2c77febe6c459ed986596197f65f0c0d60cdab827e4325c2ffc64"
+          }
         },
         {
           "slot": 10,
@@ -710,7 +1074,14 @@
           "width": 504,
           "height": 336,
           "bytes": 83882,
-          "sha256": "d8e78dbbb9a10e15a358cb59c202672faee62c59d1a0994de6143918c0033724"
+          "sha256": "d8e78dbbb9a10e15a358cb59c202672faee62c59d1a0994de6143918c0033724",
+          "playImage": {
+            "file": "play/architecture/architecture-medieval-stone-bridge.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": 259560,
+            "sha256": "ee89ba203cc0dde688cc747de596dea7390dd7b837c42639551ddb2a93f0c499"
+          }
         }
       ]
     }
