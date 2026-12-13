@@ -94,18 +94,6 @@ button.wood:not(:disabled):active{transform:translateY(2px);box-shadow:inset 0 1
 .landing-action::before{right:11px}
 .landing-action::after{left:11px}
 .home .landing-action{margin-top:clamp(8px,3.3svh,36px)}
-.landing-controls{
-  display:grid;justify-items:center;align-self:start;gap:12px;width:100%;
-}
-.music-toggle{
-  display:inline-flex;align-items:center;justify-content:center;gap:7px;
-  min-height:44px;padding:4px 12px;border-radius:9px;font-size:13px;
-  color:#fff0cc;
-}
-.music-toggle .icon{width:17px;height:17px}
-.music-toggle[aria-pressed="false"]{color:#e4cda6}
-.pause-dialog .music-toggle{width:auto;margin:11px 0 0}
-
 .catalog{
   position:relative;height:100svh;overflow:auto;overscroll-behavior:contain;
   padding:0 max(17px,var(--right)) calc(25px + var(--bottom)) max(17px,var(--left));
@@ -267,7 +255,6 @@ button.wood:not(:disabled):active{transform:translateY(2px);box-shadow:inset 0 1
   .brand-heading{font-size:clamp(43px,14vw,62px)}
   .hero-mark{width:min(35vw,148px,27svh)}
   .landing-action{min-height:50px;font-size:17px}
-  .landing-controls{gap:7px}
   .game-toolbar{margin-top:calc(5px + var(--top))}
   .game-tools{margin-top:5px}
   .game-reference img{max-height:13svh;border-width:3px}
@@ -319,7 +306,6 @@ button.wood:not(:disabled):active{transform:translateY(2px);box-shadow:inset 0 1
   </defs>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
   <symbol id="i-forward" viewBox="0 0 24 24"><path d="M20 12H5m6-6-6 6 6 6"/></symbol>
-  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V6l12-2v12M9 9l12-2"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="18" cy="16" rx="3" ry="2"/></symbol>
   <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14"/></symbol>
   <symbol id="i-hint" viewBox="0 0 24 24"><path d="M9 18h6m-5 3h4M8 14a6 6 0 1 1 8 0c-1 1-1 2-1 2H9s0-1-1-2Z"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
@@ -345,14 +331,9 @@ button.wood:not(:disabled):active{transform:translateY(2px);box-shadow:inset 0 1
     <div class="hero-mark" aria-hidden="true">
       <svg viewBox="0 0 192 192"><use href="#brand-mark"/></svg>
     </div>
-    <div class="landing-controls">
-      <button class="wood primary landing-action" id="start" type="button">
-        <span>شروع بازی</span><svg class="icon" aria-hidden="true"><use href="#i-forward"/></svg>
-      </button>
-      <button class="wood music-toggle" data-music-toggle type="button" aria-label="موسیقی" aria-pressed="true">
-        <svg class="icon" aria-hidden="true"><use href="#i-music"/></svg><span aria-hidden="true">موسیقی · روشن</span>
-      </button>
-    </div>
+    <button class="wood primary landing-action" id="start" type="button">
+      <span>شروع بازی</span><svg class="icon" aria-hidden="true"><use href="#i-forward"/></svg>
+    </button>
   </div>
 
   <section id="categories" class="catalog" hidden aria-labelledby="categories-title">
@@ -419,14 +400,10 @@ button.wood:not(:disabled):active{transform:translateY(2px);box-shadow:inset 0 1
       <h2 id="pause-title">بازی متوقف شد</h2>
       <button id="resume-game" class="wood primary" type="button" autofocus>ادامه بازی</button>
       <button id="exit-game" class="wood secondary" type="button">بازگشت به پازل‌ها</button>
-      <button class="wood music-toggle" data-music-toggle type="button" aria-label="موسیقی" aria-pressed="true">
-        <svg class="icon" aria-hidden="true"><use href="#i-music"/></svg><span aria-hidden="true">موسیقی · روشن</span>
-      </button>
     </dialog>
   </section>
 
   <audio id="background-music" preload="none" loop hidden src="data:audio/mpeg;base64,"></audio>
-  <span id="music-retry" hidden>پخش موسیقی شروع نشد. برای تلاش دوباره دکمهٔ موسیقی را بزنید.</span>
   <div class="toast" id="toast" role="status"></div>
 </main>
 <script>
@@ -492,76 +469,42 @@ window.puzzleState=appState;
 document.querySelectorAll('[data-brand]').forEach(element=>element.textContent=CONFIG.name);
 const music=(()=>{
   const audio=document.getElementById('background-music');
-  const controls=document.querySelectorAll('[data-music-toggle]');
-  const key='tikechin:music-enabled';
-  let enabled=true, blocked=false, playing=false, resumeWhenVisible=false, request=null;
-  try{enabled=localStorage.getItem(key)!=='off'}catch{/* Keep the preference for this session. */}
+  let requested=false, resumeWhenVisible=false, request=null;
   audio.volume=.35;
 
-  function syncControls(){
-    const on=enabled&&!blocked;
-    for(const button of controls){
-      button.setAttribute('aria-pressed',String(on));
-      if(blocked)button.setAttribute('aria-describedby','music-retry');
-      else button.removeAttribute('aria-describedby');
-      button.querySelector('span').textContent=blocked?'موسیقی · تلاش دوباره':on?'موسیقی · روشن':'موسیقی · خاموش';
-    }
-  }
-
-  function start(){
-    if(!enabled||document.hidden||request||!audio.paused)return;
+  function play(){
+    if(document.hidden||request||!audio.paused)return;
     const pending=audio.play();
     request=pending;
-    pending.then(()=>{
-      if(request!==pending)return;
-      request=null;
-      blocked=false;
-      playing=!audio.paused;
-      syncControls();
-    },()=>{
-      if(request!==pending)return;
-      request=null;
-      blocked=true;
-      syncControls();
-    });
-  }
-
-  function pauseMusic(){
-    request=null;
-    playing=false;
-    audio.pause();
+    const finished=()=>{
+      if(request===pending)request=null;
+    };
+    pending.then(finished,finished);
   }
 
   function suspend(){
-    resumeWhenVisible ||= enabled&&playing&&!audio.paused;
-    if(request&&!playing)blocked=true;
-    pauseMusic();
-    syncControls();
+    resumeWhenVisible ||= !audio.paused&&!request;
+    request=null;
+    audio.pause();
   }
 
   function resume(){
     if(document.hidden||!resumeWhenVisible)return;
     resumeWhenVisible=false;
-    start();
+    play();
   }
 
-  for(const button of controls)button.addEventListener('click',()=>{
-    enabled=!enabled||blocked;
-    blocked=false;
-    resumeWhenVisible=false;
-    try{localStorage.setItem(key,enabled?'on':'off')}catch{/* Keep the preference for this session. */}
-    syncControls();
-    if(enabled)start();
-    else pauseMusic();
-  });
+  // If the browser rejects play(), retry on the next real interaction after Start.
+  document.addEventListener('click',event=>{
+    if(requested&&event.isTrusted)play();
+  },true);
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden)suspend();
     else resume();
   });
   window.addEventListener('pagehide',suspend);
   window.addEventListener('pageshow',resume);
-  syncControls();
-  return {start};
+  return {start(){requested=true;play();}};
 })();
 
 let toastTimer;
