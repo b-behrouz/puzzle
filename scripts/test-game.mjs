@@ -145,6 +145,136 @@ for (const { pieceCount, columns, rows } of catalog.modes) {
   });
 }
 
+function putFree(state,g,ids,x,y) {
+  for (const id of ids) {
+    const home = core.target({id},g);
+    Object.assign(state.pieces[id], {zone:'free',x:home.x+x,y:home.y+y});
+  }
+}
+
+function expectFreeGroup(state,g,ids,x,y) {
+  assert.ok(state.groups.some(group => JSON.stringify(group)===JSON.stringify(ids)));
+  for (const id of ids) {
+    const piece = state.pieces[id], home = core.target(piece,g);
+    assert.equal(piece.zone,'free');
+    close(piece.x,home.x+x);
+    close(piece.y,home.y+y);
+  }
+}
+
+for (const { pieceCount, columns } of catalog.modes) {
+  test(`free groups join, move from another member and lock together in mode ${pieceCount}`, () => {
+    const g=core.geometry(1.5,pieceCount), state=core.create(id,g);
+    putFree(state,g,[0],52,g.ch);
+    putFree(state,g,[1],56,g.ch+4);
+    assert.equal(core.drop(state,1,g),'joined');
+    expectFreeGroup(state,g,[0,1],52,g.ch);
+    assert.equal(state.pieces.filter(piece=>piece.zone==='placed').length,0);
+
+    const moving=core.members(state,1);
+    core.translate(moving,9,-12);
+    expectFreeGroup(state,g,[0,1],61,g.ch-12);
+    putFree(state,g,[columns],63,g.ch-9);
+    assert.equal(core.drop(state,columns,g),'joined');
+    expectFreeGroup(state,g,[0,1,columns],61,g.ch-12);
+    assert.equal(state.pieces.filter(piece=>piece.zone==='placed').length,0);
+
+    core.translate(core.members(state,columns),-57,16-g.ch);
+    assert.equal(core.drop(state,columns,g),'placed');
+    assert.equal(state.groups,undefined);
+    assert.equal(state.pieces.filter(piece=>piece.zone==='placed').length,3);
+    for(const id of [0,1,columns]){
+      assert.deepEqual(copy(state.pieces[id]),{id,zone:'placed',...core.target({id},g)});
+    }
+  });
+
+  test(`groups merge without moving the destination and an anchored edge takes priority in mode ${pieceCount}`, () => {
+    const g=core.geometry(1.5,pieceCount), state=core.create(id,g);
+    putFree(state,g,[0,1],0,123);
+    putFree(state,g,[2,3],0,129);
+    state.groups=[[0,1],[2,3]];
+    assert.equal(core.drop(state,3,g),'joined');
+    expectFreeGroup(state,g,[0,1,2,3],0,123);
+
+    Object.assign(state.pieces[columns],core.target({id:columns},g),{zone:'placed'});
+    putFree(state,g,[columns+1],0,12);
+    core.translate(core.members(state,2),0,-112);
+    assert.equal(core.drop(state,2,g),'placed');
+    assert.equal(state.groups,undefined);
+    assert.deepEqual(copy(state.pieces.slice(0,4).map(piece=>piece.zone)),['placed','placed','placed','placed']);
+    assert.equal(state.pieces[columns+1].zone,'free');
+  });
+
+  test(`rows, diagonals and backwards edges do not join in mode ${pieceCount}`, () => {
+    const g=core.geometry(1.5,pieceCount);
+    for(const [a,b,x,y] of [[columns-1,columns,0,g.ch*.8],[0,columns+1,57,g.ch],[0,1,g.cw+25,g.ch]]){
+      const state=core.create(id,g);
+      putFree(state,g,[a],x,y);
+      putFree(state,g,[b],x===g.cw+25?-g.cw+25:x,y);
+      assert.equal(core.drop(state,a,g),'free');
+      assert.equal(state.groups,undefined);
+    }
+  });
+
+  test(`release rejects out-of-bounds joins and clamps an entire group by one vector in mode ${pieceCount}`, () => {
+    const g=core.geometry(1.5,pieceCount), state=core.create(id,g);
+    putFree(state,g,[0],3,g.ch);
+    putFree(state,g,[1],-5,g.ch);
+    assert.equal(core.drop(state,0,g),'free');
+    assert.equal(state.groups,undefined);
+    putFree(state,g,[0,1],-50,-45);
+    state.groups=[[0,1]];
+    core.clampFree(state,g);
+    expectFreeGroup(state,g,[0,1],0,0);
+    core.translate(core.members(state,1),50,g.height*2);
+    core.clampGroup(core.members(state,1),g);
+    expectFreeGroup(state,g,[0,1],50,g.height-g.ch);
+  });
+}
+
+test('free joins choose the closest edge, break a tie by piece ID and avoid other pieces', () => {
+  const g=core.geometry(1.5,30);
+  function fixture(rightDistance) {
+    const state=core.create(id,g);
+    putFree(state,g,[0],40,100);
+    putFree(state,g,[1],40,104);
+    putFree(state,g,[2],40,104+rightDistance);
+    return state;
+  }
+  const tied=fixture(4);
+  assert.equal(core.drop(tied,1,g),'joined');
+  expectFreeGroup(tied,g,[0,1],40,100);
+  const closest=fixture(1);
+  assert.equal(core.drop(closest,1,g),'joined');
+  expectFreeGroup(closest,g,[1,2],40,105);
+  const covered=core.create(id,g);
+  putFree(covered,g,[0],50,100);
+  putFree(covered,g,[1],40,100);
+  Object.assign(covered.pieces[15],{zone:'free',x:40,y:100});
+  assert.equal(core.drop(covered,0,g),'free');
+  assert.equal(covered.groups,undefined);
+});
+
+test('restore rebuilds accurate groups and discards invalid links without losing progress', () => {
+  const g=core.geometry(1.5,30), state=core.create(id,g);
+  putFree(state,g,[0,1,2,5,6,12,13,14],40,110);
+  state.pieces[1].x+=6;
+  state.pieces[27].zone='placed';
+  state.elapsedMs=12345;
+  state.groups=[[0,0],[5,6],[1,19],['2',13],[14,14],[0,1],[1,2],[12,13]];
+  const loaded=core.restore(copy(state),id,g);
+  assert.deepEqual(copy(loaded.groups),[[0,1],[12,13]]);
+  expectFreeGroup(loaded,g,[0,1],40,110);
+  assert.equal(core.members(loaded,2).length,1);
+  assert.equal(loaded.elapsedMs,12345);
+  assert.equal(loaded.pieces[27].zone,'placed');
+  assert.deepEqual(copy(loaded.order),copy(state.order));
+  const recovered=core.restore(copy(loaded),id,g);
+  assert.deepEqual(copy(recovered),copy(loaded));
+  delete state.groups;
+  assert.equal(core.restore(state,id,g).groups,undefined);
+});
+
 test('legacy saves preserve placed pieces, free positions, order and time without new fields', () => {
   const state = {
     version:1,puzzleId:id,

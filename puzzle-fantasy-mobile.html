@@ -664,21 +664,147 @@ const PuzzleCore = (() => {
     const {col,row}=cell(piece.id,g);
     return {x:col*g.cw,y:row*g.ch};
   }
+  function offset(piece,g){
+    const home=target(piece,g);
+    return {x:piece.x-home.x,y:piece.y-home.y};
+  }
+  function adjacent(a,b,g){
+    const left=cell(a,g), right=cell(b,g);
+    return Math.abs(left.col-right.col)+Math.abs(left.row-right.row)===1;
+  }
+  function members(state,id){
+    const group=state.groups?.find(ids=>ids.includes(id))??[id];
+    return group.map(member=>state.pieces[member]);
+  }
+  function translate(pieces,dx,dy){
+    for(const piece of pieces){piece.x+=dx;piece.y+=dy}
+  }
+  function align(pieces,shift,g,zone='free'){
+    for(const piece of pieces){
+      const home=target(piece,g);
+      Object.assign(piece,{x:home.x+shift.x,y:home.y+shift.y,zone});
+    }
+  }
+  function limits(pieces,g){
+    const bounds=g.freeBounds||{minX:0,maxX:g.width-g.cw,minY:0,maxY:g.height-g.ch};
+    const targets=pieces.map(piece=>target(piece,g));
+    const x=targets.map(point=>point.x), y=targets.map(point=>point.y);
+    return {minX:bounds.minX-Math.min(...x),maxX:bounds.maxX-Math.max(...x),
+      minY:bounds.minY-Math.min(...y),maxY:bounds.maxY-Math.max(...y)};
+  }
+  function bounded(shift,bounds){
+    return {x:Math.max(bounds.minX,Math.min(bounds.maxX,shift.x)),
+      y:Math.max(bounds.minY,Math.min(bounds.maxY,shift.y))};
+  }
+  function clampGroup(pieces,g){
+    if(pieces.length===1){clamp(pieces[0],g);return}
+    align(pieces,bounded(offset(pieces[0],g),limits(pieces,g)),g);
+  }
+  function clampFree(state,g){
+    const grouped=new Set();
+    for(const ids of state.groups??[]){
+      clampGroup(ids.map(id=>state.pieces[id]),g);
+      for(const id of ids)grouped.add(id);
+    }
+    for(const piece of state.pieces){
+      if(piece.zone==='free'&&!grouped.has(piece.id))clamp(piece,g);
+    }
+  }
   function clamp(piece,g){
     const bounds=g.freeBounds||{minX:0,maxX:g.width-g.cw,minY:0,maxY:g.height-g.ch};
-    piece.x=Math.max(bounds.minX,Math.min(bounds.maxX,piece.x));
-    piece.y=Math.max(bounds.minY,Math.min(bounds.maxY,piece.y));
+    Object.assign(piece,bounded(piece,bounds));
     return piece;
   }
+  function inSnapRange(delta,g){return Math.hypot(delta.x,delta.y)<=g.snapRadius}
   function settle(piece,g){
-    const correct=target(piece,g);
-    if(Math.hypot(piece.x-correct.x,piece.y-correct.y)<=g.snapRadius){
-      Object.assign(piece,correct,{zone:'placed'});
+    if(inSnapRange(offset(piece,g),g)){
+      Object.assign(piece,target(piece,g),{zone:'placed'});
       return true;
     }
     piece.zone='free';
     clamp(piece,g);
     return false;
+  }
+  function clearOfLoose(pieces,shift,others,g){
+    const ids=new Set(pieces.map(piece=>piece.id));
+    return pieces.every(piece=>{
+      const home=target(piece,g);
+      return others.every(other=>ids.has(other.id)||
+        Math.abs(home.x+shift.x-other.x)>=g.cw*.28||Math.abs(home.y+shift.y-other.y)>=g.ch*.28);
+    });
+  }
+  function avoidCovering(pieces,shift,others,bounds,g){
+    if(clearOfLoose(pieces,shift,others,g))return shift;
+    for(let radius=1;radius<=4;radius++)for(let y=-radius;y<=radius;y++)for(let x=-radius;x<=radius;x++){
+      if(Math.max(Math.abs(x),Math.abs(y))!==radius)continue;
+      const candidate=bounded({x:shift.x+x*g.cw*.38,y:shift.y+y*g.ch*.38},bounds);
+      if(clearOfLoose(pieces,candidate,others,g))return candidate;
+    }
+    return shift;
+  }
+  function updateGroups(state,id,destination=[]){
+    const affected=new Set([...members(state,id),...destination].map(piece=>piece.id));
+    const remaining=(state.groups??[]).filter(group=>!group.some(member=>affected.has(member)));
+    if(destination.length)remaining.push([...affected].sort((a,b)=>a-b));
+    if(remaining.length)state.groups=remaining;
+    else delete state.groups;
+  }
+  // An edge match is the difference of the two translations from the solved picture.
+  function drop(state,id,g){
+    const moving=members(state,id), movingIds=new Set(moving.map(piece=>piece.id));
+    const shift=offset(state.pieces[id],g);
+    const others=state.pieces.filter(piece=>!movingIds.has(piece.id));
+    const matches=[];
+    for(const other of others){
+      if(other.zone==='tray')continue;
+      for(const piece of moving){
+        if(!adjacent(piece.id,other.id,g))continue;
+        const candidate=offset(other,g), origin=offset(piece,g);
+        const error=Math.hypot(candidate.x-origin.x,candidate.y-origin.y);
+        if(error<=g.snapRadius)matches.push({other,from:piece.id,shift:candidate,error});
+      }
+    }
+    if(inSnapRange(shift,g)||matches.some(match=>match.other.zone==='placed')){
+      updateGroups(state,id);
+      align(moving,{x:0,y:0},g,'placed');
+      return 'placed';
+    }
+    const loose=others.filter(piece=>piece.zone==='free');
+    matches.sort((a,b)=>a.error-b.error||a.other.id-b.other.id||a.from-b.from);
+    for(const match of matches){
+      const destination=members(state,match.other.id);
+      const joined=[...moving,...destination];
+      const confined=bounded(match.shift,limits(joined,g));
+      if(Math.hypot(confined.x-match.shift.x,confined.y-match.shift.y)>1e-8||
+        !clearOfLoose(joined,match.shift,loose,g))continue;
+      align(moving,match.shift,g);
+      updateGroups(state,id,destination);
+      return 'joined';
+    }
+    const bounds=limits(moving,g);
+    const free=avoidCovering(moving,bounded(shift,bounds),loose,bounds,g);
+    align(moving,free,g);
+    return 'free';
+  }
+  function connected(ids,g){
+    const reached=new Set([ids[0]]), queue=[ids[0]];
+    for(let i=0;i<queue.length;i++){
+      for(const id of ids){
+        if(!reached.has(id)&&adjacent(queue[i],id,g)){reached.add(id);queue.push(id)}
+      }
+    }
+    return reached.size===ids.length;
+  }
+  function restoreGroups(state,groups,g){
+    if(!Array.isArray(groups))return;
+    const used=new Set();
+    for(const ids of groups){
+      if(!Array.isArray(ids)||ids.length<2||ids.length>g.pieceCount||new Set(ids).size!==ids.length||
+        !ids.every(id=>Number.isInteger(id)&&state.pieces[id]?.zone==='free'&&!used.has(id))||!connected(ids,g))continue;
+      const sorted=[...ids].sort((a,b)=>a-b);
+      (state.groups??=[]).push(sorted);
+      for(const id of sorted)used.add(id);
+    }
   }
   function restore(raw,puzzleId,g){
     const fresh=create(puzzleId,g),count=g.pieceCount;
@@ -697,9 +823,10 @@ const PuzzleCore = (() => {
     fresh.pieces=raw.pieces.map(({id,zone,x,y})=>{
       const piece={id,zone,x,y};
       if(zone==='placed')Object.assign(piece,target(piece,g));
-      else if(zone==='free')clamp(piece,g);
       return piece;
     }).sort((a,b)=>a.id-b.id);
+    restoreGroups(fresh,raw.groups,g);
+    clampFree(fresh,g);
     fresh.order=[...raw.order];
     fresh.elapsedMs=Number.isFinite(raw.elapsedMs)&&raw.elapsedMs>=0?raw.elapsedMs:0;
     fresh.complete=fresh.pieces.every(piece=>piece.zone==='placed');
@@ -707,7 +834,7 @@ const PuzzleCore = (() => {
       (Number.isFinite(raw.finalElapsedMs)&&raw.finalElapsedMs>=0?raw.finalElapsedMs:fresh.elapsedMs):null;
     return fresh;
   }
-  return {geometry,cell,path,target,clamp,settle,storageKey,create,restore};
+  return {geometry,cell,path,target,clamp,settle,drop,members,translate,clampGroup,clampFree,storageKey,create,restore};
 })();
 
 </script><script>
@@ -868,7 +995,7 @@ const PuzzleCore = (() => {
     if(state.complete&&state.finalElapsedMs===null)state.finalElapsedMs=state.elapsedMs;
     updateClock();
     // A checkpoint during a drag records the last settled position.
-    const pieces=drag?state.pieces.map(piece=>piece.id===drag.id?drag.origin:piece):state.pieces;
+    const pieces=drag?state.pieces.map(piece=>drag.origins.get(piece.id)??piece):state.pieces;
     const saved=JSON.stringify({...state,pieces});
     memory.set(activeSession.key,JSON.parse(saved));
     try{localStorage.setItem(activeSession.key,saved)}catch{/* In-memory play still works when storage is disabled. */}
@@ -992,10 +1119,12 @@ const PuzzleCore = (() => {
     let node=elements.get(piece.id);
     if(!node){
       node=addPiece(piece.id,'board');node.setAttribute('role','button');
-      node.setAttribute('aria-label','قطعه '+persianDigits(piece.id+1));
       elements.set(piece.id,node);
     }
     const placed=piece.zone==='placed';
+    const groupSize=placed?1:PuzzleCore.members(state,piece.id).length;
+    const label='قطعه '+persianDigits(piece.id+1);
+    node.setAttribute('aria-label',groupSize>1?label+'، گروه '+persianDigits(groupSize)+' قطعه‌ای':label);
     node.classList.toggle('placed',placed);
     node.setAttribute('tabindex',placed?'-1':'0');
     if(placed)node.setAttribute('aria-disabled','true');
@@ -1035,7 +1164,12 @@ const PuzzleCore = (() => {
     const viewBox=`${-m} ${top} ${width} ${height}`;
     if(board.getAttribute('viewBox')!==viewBox)board.setAttribute('viewBox',viewBox);
     g.freeBounds={minX:0,maxX:g.width-g.cw,minY:Math.min(0,top+g.tab+12),maxY:Math.max(g.height-g.ch,top+height-g.ch-g.tab-12)};
-    if(state&&!drag)for(const piece of state.pieces){if(piece.zone==='free'){PuzzleCore.clamp(piece,g);const node=elements.get(piece.id);if(node)position(node,piece)}}
+    if(state&&!drag){
+      PuzzleCore.clampFree(state,g);
+      for(const piece of state.pieces){
+        if(piece.zone==='free'&&elements.has(piece.id))position(elements.get(piece.id),piece);
+      }
+    }
   }
   function sizeTray(){
     if(!geometry||game.hidden)return;
@@ -1064,8 +1198,8 @@ const PuzzleCore = (() => {
     trayRow.style.setProperty('--thumb-height',imageHeight+'px');
   }
   new ResizeObserver(()=>{
-    // A resize during a pointer gesture invalidates its coordinate transform.
-    if(drag&&!drag.keyboard)cancelGesture();
+    // A different board size invalidates the drag's coordinate transform and preview.
+    if(drag||pending||scrollGesture)cancelGesture();
     sizeTray();
   }).observe(workspace);
   physicalLandscape.addEventListener('change',()=>{
@@ -1077,52 +1211,61 @@ const PuzzleCore = (() => {
     const piece=state.pieces[id];
     if(!allowed()||!piece||piece.zone==='placed')return;
     clearHint();
-    const origin={...piece}, matrix=board.getScreenCTM(), inverse=matrix.inverse();
+    const pieces=PuzzleCore.members(state,id), origins=new Map(pieces.map(member=>[member.id,{...member}]));
+    const matrix=board.getScreenCTM(), inverse=matrix.inverse();
     const pointer=new DOMPoint(clientX,clientY).matrixTransform(inverse);
-    const node=source==='tray'?trayButtons.get(id):elements.get(id);
+    const nodes=source==='tray'?[trayButtons.get(id)]:pieces.map(member=>elements.get(member.id));
     let offset, pickupScale=1;
     const g=geometry,scale=Math.hypot(matrix.a,matrix.b);
     if(source==='tray'){
-      const thumb=node.firstElementChild.getScreenCTM();
+      const thumb=nodes[0].firstElementChild.getScreenCTM();
       offset=keyboard?{x:g.cw/2,y:g.ch/2}:new DOMPoint(clientX,clientY).matrixTransform(thumb.inverse());
       pickupScale=Math.min(1,Math.hypot(thumb.a,thumb.b)/scale);
       piece.x=(keyboard?g.width/2:pointer.x)-offset.x;
       piece.y=(keyboard?g.height/2:pointer.y)-offset.y;
       piece.zone='free';
     }else{
-      // Pick up from the displayed position if a previous drop is still settling.
-      const current=new DOMPoint().matrixTransform(node.getScreenCTM()).matrixTransform(inverse);
-      node.getAnimations().forEach(animation=>animation.cancel());
-      piece.x=current.x;piece.y=current.y;
+      // Grab the visible point even when the previous placement is still animating.
+      const current=new DOMPoint().matrixTransform(elements.get(id).getScreenCTM()).matrixTransform(inverse);
+      for(const node of nodes)node.getAnimations().forEach(animation=>animation.cancel());
+      PuzzleCore.translate(pieces,current.x-piece.x,current.y-piece.y);
       offset={x:pointer.x-piece.x,y:pointer.y-piece.y};
     }
 
     const pad=g.tab+20;
+    const xs=pieces.map(member=>member.x-piece.x), ys=pieces.map(member=>member.y-piece.y);
+    const left=Math.min(...xs)-pad, top=Math.min(...ys)-pad;
+    const width=Math.max(...xs)+g.cw+pad-left, height=Math.max(...ys)+g.ch+pad-top;
     const overlay=document.createElement('div');
     overlay.className='drag-preview';overlay.setAttribute('aria-hidden','true');
-    const image=svg('svg',{width:(g.cw+2*pad)*scale,height:(g.ch+2*pad)*scale,
-      viewBox:`${-pad} ${-pad} ${g.cw+2*pad} ${g.ch+2*pad}`});
-    const artwork=addPiece(id,'drag');
-    artwork.classList.add('grabbed');image.append(artwork);overlay.append(image);
+    const image=svg('svg',{width:width*scale,height:height*scale,viewBox:`${left} ${top} ${width} ${height}`});
+    for(const member of pieces){
+      const shape=addPiece(member.id,'drag');
+      shape.classList.add('grabbed');position(shape,{x:member.x-piece.x,y:member.y-piece.y});
+      image.append(shape);
+    }
+    overlay.append(image);
     const rect=workspace.getBoundingClientRect();
     const base=isTurned()?{x:matrix.f-rect.top,y:rect.right-matrix.e}:{x:matrix.e-rect.left,y:matrix.f-rect.top};
-    drag={id,offset,origin,keyboard,inverse,node,overlay,base,scale,pad,frame:null,x:clientX,y:clientY};
-    paintDrag(piece);
-    node.classList.add('drag-source');workspace.append(overlay);workspace.classList.add('dragging');
+    drag={id,pieces,origins,offset,keyboard,inverse,nodes,overlay,base,scale,left,top,frame:null,x:clientX,y:clientY};
+    paintDrag();
+    for(const node of nodes)node.classList.add('drag-source');
+    workspace.append(overlay);workspace.classList.add('dragging');
     if(source==='tray'&&!keyboard&&!reduced.matches&&pickupScale<1){
-      image.style.transformOrigin=`${(offset.x+pad)*scale}px ${(offset.y+pad)*scale}px`;
+      image.style.transformOrigin=`${(offset.x-left)*scale}px ${(offset.y-top)*scale}px`;
       image.animate([{transform:`scale(${pickupScale})`},{transform:'scale(1)'}],{duration:120,easing:'ease-out'});
     }
   }
-  function paintDrag(piece){
-    const {overlay,base,scale,pad}=drag;
-    overlay.style.transform=`translate3d(${base.x+(piece.x-pad)*scale}px,${base.y+(piece.y-pad)*scale}px,0)`;
+  function paintDrag(){
+    const {overlay,base,scale,left,top,id}=drag;
+    const piece=state.pieces[id];
+    overlay.style.transform=`translate3d(${base.x+(piece.x+left)*scale}px,${base.y+(piece.y+top)*scale}px,0)`;
   }
   function moveDrag(clientX,clientY){
     const pointer=new DOMPoint(clientX,clientY).matrixTransform(drag.inverse);
     const piece=state.pieces[drag.id];
-    piece.x=pointer.x-drag.offset.x;piece.y=pointer.y-drag.offset.y;
-    paintDrag(piece);
+    PuzzleCore.translate(drag.pieces,pointer.x-drag.offset.x-piece.x,pointer.y-drag.offset.y-piece.y);
+    paintDrag();
   }
   // Paint only the latest pointer sample in each animation frame.
   function scheduleDrag(clientX,clientY){
@@ -1134,7 +1277,8 @@ const PuzzleCore = (() => {
   }
   function endDrag(){
     if(drag.frame!==null)cancelAnimationFrame(drag.frame);
-    drag.node.classList.remove('drag-source');drag.overlay.remove();
+    for(const node of drag.nodes)node.classList.remove('drag-source');
+    drag.overlay.remove();
     workspace.classList.remove('dragging');drag=null;
   }
   // Project a screen coordinate onto the game's logical axes after a clockwise turn.
@@ -1160,16 +1304,29 @@ const PuzzleCore = (() => {
   }
   function finish(clientX,clientY,keyboard=false){
     if(!drag)return;
-    const {id,origin}=drag, piece=state.pieces[id], before={x:piece.x,y:piece.y};
-    const rect=workspace.getBoundingClientRect(),trayRect=tray.getBoundingClientRect();
-    const center=new DOMPoint(piece.x+geometry.cw/2,piece.y+geometry.ch/2).matrixTransform(board.getScreenCTM());
+    const {id,origins,pieces}=drag, piece=state.pieces[id];
+    const rect=workspace.getBoundingClientRect(),trayRect=tray.getBoundingClientRect(),matrix=board.getScreenCTM();
     const insideTray=(x,y)=>x>=trayRect.left&&x<=trayRect.right&&y>=trayRect.top&&y<=trayRect.bottom;
-    const returned=!keyboard&&(insideTray(clientX,clientY)||insideTray(center.x,center.y)||
+    const aboveTray=pieces.some(member=>{
+      const center=new DOMPoint(member.x+geometry.cw/2,member.y+geometry.ch/2).matrixTransform(matrix);
+      return insideTray(center.x,center.y);
+    });
+    const returned=!keyboard&&(insideTray(clientX,clientY)||aboveTray||
       clientX<rect.left||clientX>rect.right||clientY<rect.top||clientY>rect.bottom);
-    if(returned)returnToTray(piece,clientX,clientY);
-    else if(!PuzzleCore.settle(piece,geometry))avoidCovering(piece);
-    if(piece.zone==='free')state.order=[...state.order.filter(value=>value!==id),id];
+    if(returned&&pieces.length>1){cancelGesture();return}
 
+    const before=new Map(pieces.map(member=>[member.id,{x:member.x,y:member.y}]));
+    const origin=origins.get(id);
+    let status;
+    if(returned)returnToTray(piece,clientX,clientY);
+    else status=PuzzleCore.drop(state,id,geometry);
+
+    let affected=pieces;
+    if(piece.zone==='free'){
+      affected=PuzzleCore.members(state,id);
+      const group=new Set(affected.map(member=>member.id));
+      state.order=[...state.order.filter(value=>!group.has(value)),...state.order.filter(value=>group.has(value))];
+    }
     endDrag();
     let node;
     if(returned){
@@ -1179,11 +1336,14 @@ const PuzzleCore = (() => {
       node.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
     }else{
       if(origin.zone==='tray'){trayButtons.get(id).remove();trayButtons.delete(id)}
-      node=updateBoardPiece(piece);
-      if(!reduced.matches&&Math.hypot(piece.x-before.x,piece.y-before.y)>.05){
-        node.animate([{transform:`translate(${before.x}px,${before.y}px)`},
-          {transform:`translate(${piece.x}px,${piece.y}px)`}],{duration:150,easing:'ease-out'});
+      for(const member of affected){
+        const moved=updateBoardPiece(member), start=before.get(member.id);
+        if(status!=='joined'&&!reduced.matches&&Math.hypot(member.x-start.x,member.y-start.y)>.05){
+          moved.animate([{transform:`translate(${start.x}px,${start.y}px)`},
+            {transform:`translate(${member.x}px,${member.y}px)`}],{duration:150,easing:'ease-out'});
+        }
       }
+      node=elements.get(id);
     }
     updatePieceCount();
     if(state.complete)stopClock();
@@ -1191,26 +1351,16 @@ const PuzzleCore = (() => {
     if(state.complete)queueResult();
     else if(keyboard)node.focus({preventScroll:true});
   }
-  // A wrong drop may overlap other pieces, but must leave every loose piece reachable.
-  function avoidCovering(piece){
-    const others=state.pieces.filter(other=>other.id!==piece.id&&other.zone==='free');
-    const clear=candidate=>others.every(other=>Math.abs(candidate.x-other.x)>=geometry.cw*.28||Math.abs(candidate.y-other.y)>=geometry.ch*.28);
-    if(clear(piece))return;
-    for(let radius=1;radius<=4;radius++)for(let dy=-radius;dy<=radius;dy++)for(let dx=-radius;dx<=radius;dx++){
-      if(Math.max(Math.abs(dx),Math.abs(dy))!==radius)continue;
-      const candidate=PuzzleCore.clamp({x:piece.x+dx*geometry.cw*.38,y:piece.y+dy*geometry.ch*.38},geometry);
-      if(clear(candidate)){piece.x=candidate.x;piece.y=candidate.y;return}
-    }
-  }
   function cancelGesture(){
     if(pending?.timer)clearTimeout(pending.timer);
     const pointer=activePointer;
     pending=null;scrollGesture=null;activePointer=null;
     if(pointer!==null&&game.hasPointerCapture(pointer))game.releasePointerCapture(pointer);
     if(drag){
-      const piece=state.pieces[drag.id];
-      Object.assign(piece,drag.origin);
-      if(piece.zone==='free')position(drag.node,piece);
+      for(const piece of drag.pieces){
+        Object.assign(piece,drag.origins.get(piece.id));
+        if(piece.zone==='free')position(elements.get(piece.id),piece);
+      }
       endDrag();
       remember();
     }
@@ -1272,11 +1422,23 @@ const PuzzleCore = (() => {
       event.preventDefault();
       return;
     }
+    if(drag&&event.key==='Escape'){
+      event.preventDefault();
+      const node=elements.get(drag.id)??trayButtons.get(drag.id);
+      cancelGesture();
+      node?.focus({preventScroll:true});
+      return;
+    }
     if(drag?.keyboard){
-      if(event.key==='Escape'){event.preventDefault();cancelGesture();return}
       if(event.key==='Enter'||event.key===' '){event.preventDefault();finish(0,0,true);return}
       const directions={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
-      if(directions[event.key]){event.preventDefault();const piece=state.pieces[drag.id],{x:dx,y:dy}=logicalPoint(...directions[event.key]),step=event.shiftKey?2:12;piece.x+=dx*step;piece.y+=dy*step;PuzzleCore.clamp(piece,geometry);paintDrag(piece)}
+      if(directions[event.key]){
+        event.preventDefault();
+        const {x:dx,y:dy}=logicalPoint(...directions[event.key]),step=event.shiftKey?2:12;
+        PuzzleCore.translate(drag.pieces,dx*step,dy*step);
+        PuzzleCore.clampGroup(drag.pieces,geometry);
+        paintDrag();
+      }
     }else if(event.key==='Enter'||event.key===' '){
       const node=event.target.closest('[data-piece-id]');if(!node)return;event.preventDefault();const id=Number(node.dataset.pieceId),rect=node.getBoundingClientRect();begin(id,rect.left+rect.width/2,rect.top+rect.height/2,node.closest('.tray-slot')?'tray':'board',true);workspace.focus({preventScroll:true});
     }
