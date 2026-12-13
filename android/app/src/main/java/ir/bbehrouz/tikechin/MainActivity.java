@@ -30,6 +30,7 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        registerPlugin(GameOrientationPlugin.class);
         super.onCreate(savedInstanceState);
         if (getBridge() == null) return;
 
