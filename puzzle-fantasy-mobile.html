@@ -190,12 +190,17 @@ button.wood:not(:disabled):active{transform:translateY(2px);box-shadow:inset 0 1
 .board-outline{fill:url(#board-well);stroke:#2c2017;stroke-width:4}
 .board-grain{fill:url(#board-fibers);opacity:.53}
 .board-pin{fill:#3b2418;stroke:#d1a464;stroke-width:1.1}
-.play-piece{cursor:grab;filter:drop-shadow(2px 3px 2px #170e0fd1);touch-action:none;outline:none}
-.play-piece.grabbed{cursor:grabbing;filter:drop-shadow(3px 8px 4px #1c110dc7)}
-.play-piece.placed{cursor:default;filter:drop-shadow(.8px 1.2px .7px #1e150e82)}
+.play-piece{cursor:grab;touch-action:none;outline:none}
+.play-piece.grabbed{cursor:grabbing}
+.play-piece.placed{cursor:default}
+.piece-shadow{fill:#211812;filter:drop-shadow(2px 3px 2px #170e0fd1);pointer-events:none}
+.grabbed .piece-shadow{filter:drop-shadow(3px 8px 4px #1c110dc7)}
+.placed .piece-shadow{display:none}
 .play-piece .piece-border{fill:none;stroke:#30251cba;stroke-width:2.2;pointer-events:none}
 .play-piece .piece-bevel{fill:none;stroke:#fff0cdba;stroke-width:1.4;pointer-events:none;transform:translate(-.7px,-.8px)}
-.play-piece image{pointer-events:none}
+.placed .piece-border{stroke-width:1.45;stroke-opacity:.72}
+.placed .piece-bevel{stroke-width:1;opacity:.58}
+.piece-art{pointer-events:none}
 .piece-hit{fill:transparent;stroke:none;pointer-events:fill}
 .play-piece:focus-visible .piece-border,.play-piece.hinted .piece-border{stroke:#ffe099;stroke-width:5}
 .hint-target{fill:#fbd47b52;stroke:#ffd677;stroke-width:4;stroke-dasharray:9 6;pointer-events:none}
@@ -251,7 +256,6 @@ button.wood:not(:disabled):active{transform:translateY(2px);box-shadow:inset 0 1
 .result-actions{display:grid;gap:7px}
 .result-actions button{width:100%}
 .game-board.is-completing .placed .piece-border,.game-board.is-completing .placed .piece-bevel{opacity:0;transition:opacity .24s ease}
-.game-board.is-completing .placed{filter:none}
 .completed-photo{pointer-events:none;animation:screen-in .25s ease-out both}
 
 .toast{
@@ -347,6 +351,7 @@ html.game-turned{overflow:hidden}
 </head>
 <body>
 <svg class="symbol-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs><image id="puzzle-artwork" preserveAspectRatio="none"/></defs>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
   <symbol id="i-forward" viewBox="0 0 24 24"><path d="M20 12H5m6-6-6 6 6 6"/></symbol>
   <symbol id="i-rotate" viewBox="0 0 24 24">
@@ -711,6 +716,7 @@ const PuzzleCore = (() => {
   'use strict';
   const $=id=>document.getElementById(id), NS='http://www.w3.org/2000/svg';
   const selection=$('selection'), game=$('game'), board=$('game-board'), tray=$('piece-tray');
+  const artwork=$('puzzle-artwork');
   const workspace=$('game-workspace'), trayRow=$('tray-row'), preview=$('preview-dialog'), pause=$('pause-dialog'), result=$('result');
   const modeButtons=selection.querySelectorAll('.piece-mode');
   let selectedPieceCount=16, activeSession=null;
@@ -842,7 +848,7 @@ const PuzzleCore = (() => {
     board.classList.add('is-completing');
     const showPhoto=()=>{
       if(game.hidden||session!==activeSession||!state.complete)return;
-      board.append(svg('image',{href:selectedPuzzle.image,x:0,y:0,width:geometry.width,height:geometry.height,'class':'completed-photo','aria-hidden':'true'}));
+      board.append(svg('use',{href:'#puzzle-artwork','class':'completed-photo','aria-hidden':'true'}));
     };
     completionPhotoTimer=setTimeout(showPhoto,reduced.matches?0:200);
     completionTimer=setTimeout(display,reduced.matches?0:450);
@@ -876,7 +882,8 @@ const PuzzleCore = (() => {
     const token=++loadToken;
     const session={puzzleId:puzzle.id,pieceCount,key:PuzzleCore.storageKey(puzzle.id,pieceCount)};
     const image=new Image();
-    image.src=puzzle.image;
+    const playImage=puzzle.playImage??puzzle.image;
+    image.src=playImage;
     try{await image.decode()}catch{
       if(token===loadToken){resultNavigationLocked=false;notify('تصویر باز نشد.')}
       return;
@@ -896,9 +903,12 @@ const PuzzleCore = (() => {
     appState.selectedPuzzleId=puzzle.id;
     appState.pieceCount=pieceCount;
     geometry=PuzzleCore.geometry(image.naturalWidth/image.naturalHeight,pieceCount);
-    $('preview-image').src=puzzle.image;
+    artwork.setAttribute('href',playImage);
+    artwork.setAttribute('width',geometry.width);
+    artwork.setAttribute('height',geometry.height);
+    $('preview-image').src=playImage;
     $('game-thumbnail').src=puzzle.image;
-    $('game-reference-image').src=puzzle.image;
+    $('game-reference-image').src=playImage;
     state=null;
     show(game,'game');
     syncRotation();
@@ -940,7 +950,10 @@ const PuzzleCore = (() => {
     const {col,row}=PuzzleCore.cell(id,geometry);
     const d=PuzzleCore.path(col,row,geometry),group=svg('g',{'class':'play-piece','data-piece-id':id});
     const defs=svg('defs'),clip=svg('clipPath',{id:prefix+'-clip-'+id});clip.append(svg('path',{d}));defs.append(clip);group.append(defs);
-    group.append(svg('image',{href:selectedPuzzle.image,x:-col*geometry.cw,y:-row*geometry.ch,width:geometry.width,height:geometry.height,preserveAspectRatio:'none','clip-path':`url(#${prefix}-clip-${id})`}));
+    // Shade the silhouette only, so the brush detail is painted without a filter.
+    const art=svg('g',{'class':'piece-art','clip-path':`url(#${prefix}-clip-${id})`});
+    art.append(svg('use',{href:'#puzzle-artwork',x:-col*geometry.cw,y:-row*geometry.ch}));
+    group.append(svg('path',{d,'class':'piece-shadow'}),art);
     group.append(svg('path',{d,'class':'piece-border'}),svg('path',{d,'class':'piece-bevel'}),svg('path',{d,'class':'piece-hit'}));
     return group;
   }

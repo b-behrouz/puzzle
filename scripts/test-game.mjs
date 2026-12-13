@@ -46,6 +46,18 @@ test('the 60 unique images follow the exact catalog and keep all seven originals
         assert.equal(bytes.toString('ascii', 0, 4), 'RIFF');
         assert.equal(bytes.toString('ascii', 8, 12), 'WEBP');
         assert.equal(bytes.length, expected.bytes);
+        assert.match(card.playImage, /^data:image\/webp;base64,/);
+        const play = Buffer.from(card.playImage.split(',')[1], 'base64');
+        assert.equal(play.length, expected.playImage.bytes);
+        assert.equal(createHash('sha256').update(play).digest('hex'), expected.playImage.sha256);
+        assert.equal(play.toString('ascii', 12, 16), 'VP8 ');
+        const width = play.readUInt16LE(26) & 0x3fff;
+        const height = play.readUInt16LE(28) & 0x3fff;
+        assert.equal(width, expected.playImage.width);
+        assert.equal(height, expected.playImage.height);
+        assert.ok(width >= 1400 && width * expected.height === height * expected.width, card.id);
+      } else {
+        assert.equal(card.playImage, undefined);
       }
     }
   }
