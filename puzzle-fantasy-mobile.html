@@ -759,6 +759,19 @@ const PuzzleCore = (() => {
     syncRotation();
     nativeOrientation?.setOrientation({landscape:false}).catch(()=>{});
   }
+  let rotationTouch=null;
+  rotateButton.addEventListener('touchstart',event=>{
+    rotationTouch=event.touches.length===1?event.changedTouches[0]:null;
+  },{passive:true});
+  rotateButton.addEventListener('touchcancel',()=>{rotationTouch=null});
+  rotateButton.addEventListener('touchend',event=>{
+    const start=rotationTouch, end=event.changedTouches[0];
+    rotationTouch=null;
+    if(!start||start.identifier!==end.identifier||Math.hypot(end.clientX-start.clientX,end.clientY-start.clientY)>10)return;
+    // Handle the tap even after a tray swipe, when the browser may suppress the synthetic click.
+    event.preventDefault();
+    rotateGame();
+  },{passive:false});
   rotateButton.addEventListener('click',rotateGame);
   function svg(tag,attrs={}){const node=document.createElementNS(NS,tag);for(const [key,value] of Object.entries(attrs))node.setAttribute(key,value);return node}
   function show(screen,name){
