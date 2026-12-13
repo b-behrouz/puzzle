@@ -83,7 +83,7 @@ button.wood:not(:disabled):active{transform:translateY(2px);box-shadow:inset 0 1
   content:"";position:absolute;inset:-43%;border-radius:50%;
   background:radial-gradient(closest-side,#e0ce7921,transparent);
 }
-.hero-mark svg,.splash-mark{position:relative;display:block;width:100%;filter:drop-shadow(0 10px 14px #0c201caf)}
+.hero-mark svg{position:relative;display:block;width:100%;filter:drop-shadow(0 10px 14px #0c201caf)}
 .landing-action{
   width:min(70%,260px);min-height:59px;border-radius:13px;font-size:20px;gap:15px;
   align-self:start;box-shadow:inset 0 1px #ffe9acac,inset 0 0 0 4px #8a542535,inset 0 -3px #5c3a25aa,0 4px #38271c,0 10px 22px #071c1ab0;
@@ -94,14 +94,17 @@ button.wood:not(:disabled):active{transform:translateY(2px);box-shadow:inset 0 1
 .landing-action::before{right:11px}
 .landing-action::after{left:11px}
 .home .landing-action{margin-top:clamp(8px,3.3svh,36px)}
-.splash{
-  position:absolute;inset:0;z-index:5;grid-template-rows:minmax(225px,2fr) minmax(98px,1fr);
-  background:linear-gradient(0deg,#092c29ab,transparent 62%,#123e3566),var(--river) center / cover no-repeat;
+.landing-controls{
+  display:grid;justify-items:center;align-self:start;gap:12px;width:100%;
 }
-.splash .brand{align-self:end;margin-bottom:clamp(19px,7svh,66px)}
-.splash-mark{width:clamp(56px,13vw,72px);margin-bottom:12px}
-.splash .landing-action{align-self:center}
-.splash.departing{opacity:0;pointer-events:none;transition:opacity .22s ease}
+.music-toggle{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  min-height:44px;padding:4px 12px;border-radius:9px;font-size:13px;
+  color:#fff0cc;
+}
+.music-toggle .icon{width:17px;height:17px}
+.music-toggle[aria-pressed="false"]{color:#e4cda6}
+.pause-dialog .music-toggle{width:auto;margin:11px 0 0}
 
 .catalog{
   position:relative;height:100svh;overflow:auto;overscroll-behavior:contain;
@@ -264,8 +267,7 @@ button.wood:not(:disabled):active{transform:translateY(2px);box-shadow:inset 0 1
   .brand-heading{font-size:clamp(43px,14vw,62px)}
   .hero-mark{width:min(35vw,148px,27svh)}
   .landing-action{min-height:50px;font-size:17px}
-  .splash{grid-template-rows:minmax(170px,1.6fr) minmax(84px,1fr)}
-  .splash .brand{margin-bottom:8px}
+  .landing-controls{gap:7px}
   .game-toolbar{margin-top:calc(5px + var(--top))}
   .game-tools{margin-top:5px}
   .game-reference img{max-height:13svh;border-width:3px}
@@ -317,6 +319,7 @@ button.wood:not(:disabled):active{transform:translateY(2px);box-shadow:inset 0 1
   </defs>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
   <symbol id="i-forward" viewBox="0 0 24 24"><path d="M20 12H5m6-6-6 6 6 6"/></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V6l12-2v12M9 9l12-2"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="18" cy="16" rx="3" ry="2"/></symbol>
   <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14"/></symbol>
   <symbol id="i-hint" viewBox="0 0 24 24"><path d="M9 18h6m-5 3h4M8 14a6 6 0 1 1 8 0c-1 1-1 2-1 2H9s0-1-1-2Z"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
@@ -334,7 +337,7 @@ button.wood:not(:disabled):active{transform:translateY(2px);box-shadow:inset 0 1
   </symbol>
 </svg>
 <main class="app">
-  <div id="home" class="landing home" inert>
+  <div id="home" class="landing home">
     <div class="brand">
       <h1 class="brand-heading" data-brand>تکه‌چین</h1>
       <div class="brand-rule" aria-hidden="true"></div>
@@ -342,9 +345,14 @@ button.wood:not(:disabled):active{transform:translateY(2px);box-shadow:inset 0 1
     <div class="hero-mark" aria-hidden="true">
       <svg viewBox="0 0 192 192"><use href="#brand-mark"/></svg>
     </div>
-    <button class="wood primary landing-action" id="start" type="button">
-      <span>شروع بازی</span><svg class="icon" aria-hidden="true"><use href="#i-forward"/></svg>
-    </button>
+    <div class="landing-controls">
+      <button class="wood primary landing-action" id="start" type="button">
+        <span>شروع بازی</span><svg class="icon" aria-hidden="true"><use href="#i-forward"/></svg>
+      </button>
+      <button class="wood music-toggle" data-music-toggle type="button" aria-label="موسیقی" aria-pressed="true">
+        <svg class="icon" aria-hidden="true"><use href="#i-music"/></svg><span aria-hidden="true">موسیقی · روشن</span>
+      </button>
+    </div>
   </div>
 
   <section id="categories" class="catalog" hidden aria-labelledby="categories-title">
@@ -411,19 +419,14 @@ button.wood:not(:disabled):active{transform:translateY(2px);box-shadow:inset 0 1
       <h2 id="pause-title">بازی متوقف شد</h2>
       <button id="resume-game" class="wood primary" type="button" autofocus>ادامه بازی</button>
       <button id="exit-game" class="wood secondary" type="button">بازگشت به پازل‌ها</button>
+      <button class="wood music-toggle" data-music-toggle type="button" aria-label="موسیقی" aria-pressed="true">
+        <svg class="icon" aria-hidden="true"><use href="#i-music"/></svg><span aria-hidden="true">موسیقی · روشن</span>
+      </button>
     </dialog>
   </section>
 
-  <section class="landing splash" id="splash" aria-label="صفحه شروع">
-    <div class="brand">
-      <svg class="splash-mark" viewBox="0 0 192 192" aria-hidden="true"><use href="#brand-mark"/></svg>
-      <h1 class="brand-heading" data-brand>تکه‌چین</h1>
-      <div class="brand-rule" aria-hidden="true"></div>
-    </div>
-    <button class="wood primary landing-action" id="splash-start" type="button">
-      <span>ورود به بازی</span><svg class="icon" aria-hidden="true"><use href="#i-forward"/></svg>
-    </button>
-  </section>
+  <audio id="background-music" preload="none" loop hidden src="data:audio/mpeg;base64,"></audio>
+  <span id="music-retry" hidden>پخش موسیقی شروع نشد. برای تلاش دوباره دکمهٔ موسیقی را بزنید.</span>
   <div class="toast" id="toast" role="status"></div>
 </main>
 <script>
@@ -480,22 +483,86 @@ const puzzles = [
 // Local screens reuse the first puzzle photo in each category.
 const CONFIG={name:'تکه‌چین'};
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-const splash=document.getElementById('splash');
 const homeScreen=document.getElementById('home');
 const categoryScreen=document.getElementById('categories');
 const grid=document.getElementById('category-grid');
-const appState={screen:'intro',selectedCategoryId:null,selectedPuzzleId:null};
+const appState={screen:'home',selectedCategoryId:null,selectedPuzzleId:null};
 window.puzzleState=appState;
 
 document.querySelectorAll('[data-brand]').forEach(element=>element.textContent=CONFIG.name);
-document.getElementById('splash-start').addEventListener('click',()=>{
-  splash.inert=true;
-  splash.classList.add('departing');
-  homeScreen.inert=false;
-  appState.screen='home';
-  document.getElementById('start').focus({preventScroll:true});
-  setTimeout(()=>splash.hidden=true,reduced.matches?0:220);
-});
+const music=(()=>{
+  const audio=document.getElementById('background-music');
+  const controls=document.querySelectorAll('[data-music-toggle]');
+  const key='tikechin:music-enabled';
+  let enabled=true, blocked=false, playing=false, resumeWhenVisible=false, request=null;
+  try{enabled=localStorage.getItem(key)!=='off'}catch{/* Keep the preference for this session. */}
+  audio.volume=.35;
+
+  function syncControls(){
+    const on=enabled&&!blocked;
+    for(const button of controls){
+      button.setAttribute('aria-pressed',String(on));
+      if(blocked)button.setAttribute('aria-describedby','music-retry');
+      else button.removeAttribute('aria-describedby');
+      button.querySelector('span').textContent=blocked?'موسیقی · تلاش دوباره':on?'موسیقی · روشن':'موسیقی · خاموش';
+    }
+  }
+
+  function start(){
+    if(!enabled||document.hidden||request||!audio.paused)return;
+    const pending=audio.play();
+    request=pending;
+    pending.then(()=>{
+      if(request!==pending)return;
+      request=null;
+      blocked=false;
+      playing=!audio.paused;
+      syncControls();
+    },()=>{
+      if(request!==pending)return;
+      request=null;
+      blocked=true;
+      syncControls();
+    });
+  }
+
+  function pauseMusic(){
+    request=null;
+    playing=false;
+    audio.pause();
+  }
+
+  function suspend(){
+    resumeWhenVisible ||= enabled&&playing&&!audio.paused;
+    if(request&&!playing)blocked=true;
+    pauseMusic();
+    syncControls();
+  }
+
+  function resume(){
+    if(document.hidden||!resumeWhenVisible)return;
+    resumeWhenVisible=false;
+    start();
+  }
+
+  for(const button of controls)button.addEventListener('click',()=>{
+    enabled=!enabled||blocked;
+    blocked=false;
+    resumeWhenVisible=false;
+    try{localStorage.setItem(key,enabled?'on':'off')}catch{/* Keep the preference for this session. */}
+    syncControls();
+    if(enabled)start();
+    else pauseMusic();
+  });
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden)suspend();
+    else resume();
+  });
+  window.addEventListener('pagehide',suspend);
+  window.addEventListener('pageshow',resume);
+  syncControls();
+  return {start};
+})();
 
 let toastTimer;
 function clearToast(){
@@ -534,11 +601,10 @@ function pictureCard(imageSource,title,className,lazy=false){
   return button;
 }
 
-let returnFocus;
-document.getElementById('start').addEventListener('click',event=>{
-  returnFocus=event.currentTarget;
+const startButton=document.getElementById('start');
+startButton.addEventListener('click',()=>{
+  music.start();
   homeScreen.hidden=true;
-  homeScreen.inert=true;
   categoryScreen.hidden=false;
   categoryScreen.scrollTop=0;
   appState.screen='categories';
@@ -549,10 +615,9 @@ document.getElementById('category-back').addEventListener('click',()=>{
   clearToast();
   categoryScreen.hidden=true;
   homeScreen.hidden=false;
-  homeScreen.inert=false;
   appState.screen='home';
   enterScreen(homeScreen);
-  returnFocus?.focus({preventScroll:true});
+  startButton.focus({preventScroll:true});
 });
 for(const category of puzzleCategories){
   const representative=puzzles.find(puzzle=>puzzle.categoryId===category.id);
