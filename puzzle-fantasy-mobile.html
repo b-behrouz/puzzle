@@ -177,7 +177,12 @@ button.wood:not(:disabled):active{transform:translateY(2px);box-shadow:inset 0 1
   position:relative;flex:1;min-height:0;direction:ltr;outline:none;
   margin:0 max(10px,var(--right)) 0 max(10px,var(--left));
 }
-.game-workspace.dragging{z-index:4}
+.game-page:has(.drag-preview){overflow:clip}
+.game-workspace.dragging{z-index:4;cursor:grabbing}
+.drag-preview{position:absolute;top:0;left:0;will-change:transform}
+.drag-preview,.drag-preview *{pointer-events:none}
+.drag-preview svg{display:block;overflow:visible}
+.drag-source{visibility:hidden}
 .game-board{display:block;width:100%;height:100%;overflow:visible;touch-action:none}
 .board-frame,.board-liner,.board-outline,.board-grain,.board-pin{pointer-events:none}
 .board-frame{fill:url(#board-wood);stroke:#3d2617;stroke-width:5;filter:drop-shadow(0 12px 10px #091b17bd)}
@@ -206,10 +211,10 @@ button.wood:not(:disabled):active{transform:translateY(2px);box-shadow:inset 0 1
 }
 .tray-row{display:flex;align-items:center;gap:5px;min-height:44px;width:max-content;min-width:100%}
 .tray-slot{
-  display:grid;place-items:center;min-width:44px;min-height:44px;flex:none;padding:0;border:0;
+  display:grid;place-items:center;min-width:44px;min-height:44px;width:var(--slot-width);height:var(--slot-height);flex:none;padding:0;border:0;
   background:transparent;touch-action:none;line-height:0;outline-offset:-3px;
 }
-.tray-slot svg{display:block;overflow:visible;pointer-events:none}
+.tray-slot svg{display:block;width:var(--thumb-width);height:var(--thumb-height);overflow:visible;pointer-events:none}
 .tray-slot.hinted{filter:drop-shadow(0 0 6px #ffcf79)}
 
 .game-dialog,.result-card{
@@ -725,7 +730,7 @@ const PuzzleCore = (() => {
   'use strict';
   const $=id=>document.getElementById(id), NS='http://www.w3.org/2000/svg';
   const selection=$('selection'), game=$('game'), board=$('game-board'), tray=$('piece-tray');
-  const workspace=$('game-workspace'), preview=$('preview-dialog'), pause=$('pause-dialog'), result=$('result');
+  const workspace=$('game-workspace'), trayRow=$('tray-row'), preview=$('preview-dialog'), pause=$('pause-dialog'), result=$('result');
   const modeButtons=selection.querySelectorAll('.piece-mode');
   let selectedPieceCount=16, activeSession=null;
   let selectedPuzzle=null, state=null, geometry=null, drag=null, pending=null, scrollGesture=null;
@@ -976,28 +981,53 @@ const PuzzleCore = (() => {
       svg('rect',{...inset,'class':'board-outline'}),...pins);
   }
   function position(group,piece){group.setAttribute('transform',`translate(${piece.x} ${piece.y})`)}
-  function render(){
-    elements.clear();trayButtons.clear();board.replaceChildren();$('tray-row').replaceChildren();
-    const g=geometry;
-    decorateBoard(g);
-    placedLayer=svg('g');freeLayer=svg('g');hintLayer=svg('g',{'aria-hidden':'true'});board.append(placedLayer,freeLayer,hintLayer);
-    for(const id of state.order){const piece=state.pieces[id];
-      if(piece.zone==='tray'){
-        const button=document.createElement('button');button.type='button';button.className='tray-slot';button.dataset.pieceId=id;button.setAttribute('aria-label','قطعه '+persianDigits(id+1));
-        const thumb=svg('svg',{viewBox:`${-g.tab-2} ${-g.tab-2} ${g.cw+2*g.tab+4} ${g.ch+2*g.tab+4}`,'aria-hidden':'true'});thumb.append(addPiece(id,'tray'));button.append(thumb);$('tray-row').append(button);trayButtons.set(id,button);
-      }else{
-        const group=addPiece(id,'board');position(group,piece);group.setAttribute('role','button');group.setAttribute('aria-label','قطعه '+persianDigits(id+1));
-        group.setAttribute('tabindex',piece.zone==='placed'?'-1':'0');
-        if(piece.zone==='placed'){group.classList.add('placed');group.setAttribute('aria-disabled','true');placedLayer.append(group)}else freeLayer.append(group);
-        elements.set(id,group);
-      }
+  function insertTrayPiece(piece,next=null){
+    let button=trayButtons.get(piece.id);
+    if(!button){
+      button=document.createElement('button');
+      button.type='button';button.className='tray-slot';button.dataset.pieceId=piece.id;
+      button.setAttribute('aria-label','قطعه '+persianDigits(piece.id+1));
+      const g=geometry,pad=g.tab+2;
+      const thumb=svg('svg',{viewBox:`${-pad} ${-pad} ${g.cw+2*pad} ${g.ch+2*pad}`,'aria-hidden':'true'});
+      thumb.append(addPiece(piece.id,'tray'));button.append(thumb);trayButtons.set(piece.id,button);
     }
+    trayRow.insertBefore(button,next);
+    return button;
+  }
+  function updateBoardPiece(piece){
+    let node=elements.get(piece.id);
+    if(!node){
+      node=addPiece(piece.id,'board');node.setAttribute('role','button');
+      node.setAttribute('aria-label','قطعه '+persianDigits(piece.id+1));
+      elements.set(piece.id,node);
+    }
+    const placed=piece.zone==='placed';
+    node.classList.toggle('placed',placed);
+    node.setAttribute('tabindex',placed?'-1':'0');
+    if(placed)node.setAttribute('aria-disabled','true');
+    position(node,piece);
+    (placed?placedLayer:freeLayer).append(node);
+    return node;
+  }
+  function updatePieceCount(){
     const placed=state.pieces.filter(piece=>piece.zone==='placed').length;
     state.complete=placed===state.pieces.length;
     $('piece-count').textContent=persianDigits(placed)+' از '+persianDigits(state.pieces.length);
     $('game-hint').disabled=state.complete;
     $('game-preview').disabled=state.complete;
     $('game-pause').disabled=state.complete;
+  }
+  function render(){
+    elements.clear();trayButtons.clear();board.replaceChildren();trayRow.replaceChildren();
+    decorateBoard(geometry);
+    placedLayer=svg('g');freeLayer=svg('g');hintLayer=svg('g',{'aria-hidden':'true'});
+    board.append(placedLayer,freeLayer,hintLayer);
+    for(const id of state.order){
+      const piece=state.pieces[id];
+      if(piece.zone==='tray')insertTrayPiece(piece);
+      else updateBoardPiece(piece);
+    }
+    updatePieceCount();
     sizeTray();
   }
   // Use the whole available wooden surface while preserving image/target proportions.
@@ -1008,7 +1038,8 @@ const PuzzleCore = (() => {
     const height=Math.max(g.height+2*m,clientHeight/clientWidth*width);
     const resultBelow=game.classList.contains('is-complete')&&!isLandscape();
     const top=resultBelow?g.height+m-height:(g.height-height)/2;
-    board.setAttribute('viewBox',`${-m} ${top} ${width} ${height}`);
+    const viewBox=`${-m} ${top} ${width} ${height}`;
+    if(board.getAttribute('viewBox')!==viewBox)board.setAttribute('viewBox',viewBox);
     g.freeBounds={minX:0,maxX:g.width-g.cw,minY:Math.min(0,top+g.tab+12),maxY:Math.max(g.height-g.ch,top+height-g.ch-g.tab-12)};
     if(state&&!drag)for(const piece of state.pieces){if(piece.zone==='free'){PuzzleCore.clamp(piece,g);const node=elements.get(piece.id);if(node)position(node,piece)}}
   }
@@ -1032,36 +1063,86 @@ const PuzzleCore = (() => {
     const imageWidth=slotWidth-5;
     const imageHeight=imageWidth*(g.ch+g.tab*2+4)/(g.cw+g.tab*2+4);
     const slotHeight=Math.max(44,imageHeight);
-    $('tray-row').style.minHeight=landscape?'':slotHeight+'px';
-    for(const button of trayButtons.values()){
-      const thumbnail=button.firstElementChild;
-      button.style.width=slotWidth+'px';
-      button.style.height=slotHeight+'px';
-      thumbnail.style.width=imageWidth+'px';
-      thumbnail.style.height=imageHeight+'px';
-    }
+    trayRow.style.minHeight=landscape?'':slotHeight+'px';
+    trayRow.style.setProperty('--slot-width',slotWidth+'px');
+    trayRow.style.setProperty('--slot-height',slotHeight+'px');
+    trayRow.style.setProperty('--thumb-width',imageWidth+'px');
+    trayRow.style.setProperty('--thumb-height',imageHeight+'px');
   }
-  new ResizeObserver(sizeTray).observe(workspace);
+  new ResizeObserver(()=>{
+    // A resize during a pointer gesture invalidates its coordinate transform.
+    if(drag&&!drag.keyboard)cancelGesture();
+    sizeTray();
+  }).observe(workspace);
   physicalLandscape.addEventListener('change',()=>{
     syncRotation();
     requestAnimationFrame(sizeTray);
   });
-  function point(clientX,clientY){return new DOMPoint(clientX,clientY).matrixTransform(board.getScreenCTM().inverse())}
   function allowed(){return state&&!game.hidden&&!preview.open&&!pause.open&&!state.complete}
   function begin(id,clientX,clientY,source,keyboard=false){
-    if(!allowed())return;const piece=state.pieces[id];if(!piece||piece.zone==='placed')return;
-    clearHint();const origin={...piece};let offset;
+    const piece=state.pieces[id];
+    if(!allowed()||!piece||piece.zone==='placed')return;
+    clearHint();
+    const origin={...piece}, matrix=board.getScreenCTM(), inverse=matrix.inverse();
+    const pointer=new DOMPoint(clientX,clientY).matrixTransform(inverse);
+    const node=source==='tray'?trayButtons.get(id):elements.get(id);
+    let offset, pickupScale=1;
+    const g=geometry,scale=Math.hypot(matrix.a,matrix.b);
     if(source==='tray'){
-      const thumb=trayButtons.get(id).firstElementChild;
-      offset=new DOMPoint(clientX,clientY).matrixTransform(thumb.getScreenCTM().inverse());
-      if(keyboard)offset={x:geometry.cw/2,y:geometry.ch/2};
-      const p=keyboard?{x:geometry.width/2,y:geometry.height/2}:point(clientX,clientY);
-      piece.x=p.x-offset.x;piece.y=p.y-offset.y;piece.zone='free';
-      trayButtons.get(id).hidden=true;const group=addPiece(id,'board');position(group,piece);freeLayer.append(group);elements.set(id,group);
-    }else{const p=point(clientX,clientY);offset={x:p.x-piece.x,y:p.y-piece.y};freeLayer.append(elements.get(id))}
-    drag={id,offset,origin,keyboard};elements.get(id).classList.add('grabbed');workspace.classList.add('dragging');
+      const thumb=node.firstElementChild.getScreenCTM();
+      offset=keyboard?{x:g.cw/2,y:g.ch/2}:new DOMPoint(clientX,clientY).matrixTransform(thumb.inverse());
+      pickupScale=Math.min(1,Math.hypot(thumb.a,thumb.b)/scale);
+      piece.x=(keyboard?g.width/2:pointer.x)-offset.x;
+      piece.y=(keyboard?g.height/2:pointer.y)-offset.y;
+      piece.zone='free';
+    }else{
+      // Pick up from the displayed position if a previous drop is still settling.
+      const current=new DOMPoint().matrixTransform(node.getScreenCTM()).matrixTransform(inverse);
+      node.getAnimations().forEach(animation=>animation.cancel());
+      piece.x=current.x;piece.y=current.y;
+      offset={x:pointer.x-piece.x,y:pointer.y-piece.y};
+    }
+
+    const pad=g.tab+20;
+    const overlay=document.createElement('div');
+    overlay.className='drag-preview';overlay.setAttribute('aria-hidden','true');
+    const image=svg('svg',{width:(g.cw+2*pad)*scale,height:(g.ch+2*pad)*scale,
+      viewBox:`${-pad} ${-pad} ${g.cw+2*pad} ${g.ch+2*pad}`});
+    const artwork=addPiece(id,'drag');
+    artwork.classList.add('grabbed');image.append(artwork);overlay.append(image);
+    const rect=workspace.getBoundingClientRect();
+    const base=isTurned()?{x:matrix.f-rect.top,y:rect.right-matrix.e}:{x:matrix.e-rect.left,y:matrix.f-rect.top};
+    drag={id,offset,origin,keyboard,inverse,node,overlay,base,scale,pad,frame:null,x:clientX,y:clientY};
+    paintDrag(piece);
+    node.classList.add('drag-source');workspace.append(overlay);workspace.classList.add('dragging');
+    if(source==='tray'&&!keyboard&&!reduced.matches&&pickupScale<1){
+      image.style.transformOrigin=`${(offset.x+pad)*scale}px ${(offset.y+pad)*scale}px`;
+      image.animate([{transform:`scale(${pickupScale})`},{transform:'scale(1)'}],{duration:120,easing:'ease-out'});
+    }
   }
-  function move(clientX,clientY){if(!drag)return;const piece=state.pieces[drag.id],p=point(clientX,clientY);piece.x=p.x-drag.offset.x;piece.y=p.y-drag.offset.y;position(elements.get(piece.id),piece)}
+  function paintDrag(piece){
+    const {overlay,base,scale,pad}=drag;
+    overlay.style.transform=`translate3d(${base.x+(piece.x-pad)*scale}px,${base.y+(piece.y-pad)*scale}px,0)`;
+  }
+  function moveDrag(clientX,clientY){
+    const pointer=new DOMPoint(clientX,clientY).matrixTransform(drag.inverse);
+    const piece=state.pieces[drag.id];
+    piece.x=pointer.x-drag.offset.x;piece.y=pointer.y-drag.offset.y;
+    paintDrag(piece);
+  }
+  // Paint only the latest pointer sample in each animation frame.
+  function scheduleDrag(clientX,clientY){
+    drag.x=clientX;drag.y=clientY;
+    if(drag.frame===null)drag.frame=requestAnimationFrame(()=>{
+      drag.frame=null;
+      moveDrag(drag.x,drag.y);
+    });
+  }
+  function endDrag(){
+    if(drag.frame!==null)cancelAnimationFrame(drag.frame);
+    drag.node.classList.remove('drag-source');drag.overlay.remove();
+    workspace.classList.remove('dragging');drag=null;
+  }
   // Project a screen coordinate onto the game's logical axes after a clockwise turn.
   function logicalPoint(x,y){return isTurned()?{x:y,y:-x}:{x,y}}
   function returnToTray(piece,clientX,clientY){
@@ -1084,23 +1165,37 @@ const PuzzleCore = (() => {
     state.order=order;piece.zone='tray';piece.x=0;piece.y=0;
   }
   function finish(clientX,clientY,keyboard=false){
-    if(!drag)return;const id=drag.id,piece=state.pieces[id],before={x:piece.x,y:piece.y};
-    const rect=workspace.getBoundingClientRect(),trayRect=tray.getBoundingClientRect();let snapped=false,returned=false;
+    if(!drag)return;
+    const {id,origin}=drag, piece=state.pieces[id], before={x:piece.x,y:piece.y};
+    const rect=workspace.getBoundingClientRect(),trayRect=tray.getBoundingClientRect();
     const center=new DOMPoint(piece.x+geometry.cw/2,piece.y+geometry.ch/2).matrixTransform(board.getScreenCTM());
     const insideTray=(x,y)=>x>=trayRect.left&&x<=trayRect.right&&y>=trayRect.top&&y<=trayRect.bottom;
-    if(!keyboard&&(insideTray(clientX,clientY)||insideTray(center.x,center.y)||clientX<rect.left||clientX>rect.right||clientY<rect.top||clientY>rect.bottom)){
-      returnToTray(piece,clientX,clientY);returned=true;
-    }
-    else {
-      snapped=PuzzleCore.settle(piece,geometry);
-      if(!snapped)avoidCovering(piece);
-    }
+    const returned=!keyboard&&(insideTray(clientX,clientY)||insideTray(center.x,center.y)||
+      clientX<rect.left||clientX>rect.right||clientY<rect.top||clientY>rect.bottom);
+    if(returned)returnToTray(piece,clientX,clientY);
+    else if(!PuzzleCore.settle(piece,geometry))avoidCovering(piece);
     if(piece.zone==='free')state.order=[...state.order.filter(value=>value!==id),id];
-    drag=null;workspace.classList.remove('dragging');render();
-    const node=elements.get(id);
-    if(returned)trayButtons.get(id)?.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
-    if(snapped&&node){node.classList.add('snapped');if(!reduced.matches)node.animate([{transform:`translate(${before.x}px,${before.y}px)`},{transform:`translate(${piece.x}px,${piece.y}px)`}],{duration:170,easing:'ease-out'})}
-    if(state.complete)stopClock();remember();if(state.complete)queueResult();else if(keyboard)(node||trayButtons.get(id))?.focus({preventScroll:true});
+
+    endDrag();
+    let node;
+    if(returned){
+      if(origin.zone==='free'){elements.get(id).remove();elements.delete(id)}
+      const next=state.order.slice(state.order.indexOf(id)+1).find(other=>trayButtons.has(other));
+      node=insertTrayPiece(piece,trayButtons.get(next));
+      node.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+    }else{
+      if(origin.zone==='tray'){trayButtons.get(id).remove();trayButtons.delete(id)}
+      node=updateBoardPiece(piece);
+      if(!reduced.matches&&Math.hypot(piece.x-before.x,piece.y-before.y)>.05){
+        node.animate([{transform:`translate(${before.x}px,${before.y}px)`},
+          {transform:`translate(${piece.x}px,${piece.y}px)`}],{duration:150,easing:'ease-out'});
+      }
+    }
+    updatePieceCount();
+    if(state.complete)stopClock();
+    remember();
+    if(state.complete)queueResult();
+    else if(keyboard)node.focus({preventScroll:true});
   }
   // A wrong drop may overlap other pieces, but must leave every loose piece reachable.
   function avoidCovering(piece){
@@ -1118,7 +1213,13 @@ const PuzzleCore = (() => {
     const pointer=activePointer;
     pending=null;scrollGesture=null;activePointer=null;
     if(pointer!==null&&game.hasPointerCapture(pointer))game.releasePointerCapture(pointer);
-    if(drag){Object.assign(state.pieces[drag.id],drag.origin);drag=null;workspace.classList.remove('dragging');render();remember()}
+    if(drag){
+      const piece=state.pieces[drag.id];
+      Object.assign(piece,drag.origin);
+      if(piece.zone==='free')position(drag.node,piece);
+      endDrag();
+      remember();
+    }
   }
   function onDown(event){
     if(!allowed()||!event.isPrimary||event.button!==0||drag||pending||scrollGesture)return;
@@ -1129,7 +1230,7 @@ const PuzzleCore = (() => {
     const axis=isLandscape()?'scrollTop':'scrollLeft';
     const gesture={id,source,pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,x:event.clientX,y:event.clientY,axis,initialScroll:tray[axis]};
     if(source==='tray'&&event.pointerType==='touch'){
-      pending=gesture;gesture.timer=setTimeout(()=>{if(pending===gesture){begin(id,gesture.startX,gesture.startY,source);move(gesture.x,gesture.y);pending=null}},150);
+      pending=gesture;gesture.timer=setTimeout(()=>{if(pending===gesture){begin(id,gesture.startX,gesture.startY,source);if(drag)moveDrag(gesture.x,gesture.y);pending=null}},150);
     }else begin(id,event.clientX,event.clientY,source);
   }
   function onMove(event){
@@ -1140,8 +1241,8 @@ const PuzzleCore = (() => {
       const vertical=p.axis==='scrollTop',along=vertical?dy:dx,cross=vertical?dx:dy;
       if(Math.abs(along)>8&&Math.abs(along)>Math.abs(cross)*1.3){
         clearTimeout(p.timer);scrollGesture=p;pending=null;tray[p.axis]=p.initialScroll-along;
-      }else if(vertical?cross<-7:Math.abs(cross)>7){
-        clearTimeout(p.timer);pending=null;begin(p.id,p.startX,p.startY,p.source);move(event.clientX,event.clientY);
+      }else if(vertical?cross<-5:Math.abs(cross)>5){
+        clearTimeout(p.timer);pending=null;begin(p.id,p.startX,p.startY,p.source);if(drag)moveDrag(event.clientX,event.clientY);
       }
     }else if(scrollGesture&&scrollGesture.pointerId===event.pointerId){
       const p=scrollGesture;
@@ -1149,7 +1250,7 @@ const PuzzleCore = (() => {
       const along=p.axis==='scrollTop'?delta.y:delta.x;
       tray[p.axis]=p.initialScroll-along;
     }
-    else if(drag&&!drag.keyboard){event.preventDefault();move(event.clientX,event.clientY)}
+    else if(drag&&!drag.keyboard){event.preventDefault();scheduleDrag(event.clientX,event.clientY)}
   }
   function onUp(event){
     if(event.pointerId!==activePointer)return;
@@ -1157,7 +1258,7 @@ const PuzzleCore = (() => {
     if(pending){clearTimeout(pending.timer);pending=null}
     scrollGesture=null;
     if(drag&&!drag.keyboard){
-      move(event.clientX,event.clientY);
+      moveDrag(event.clientX,event.clientY);
       finish(event.clientX,event.clientY);
     }
     activePointer=null;
@@ -1181,7 +1282,7 @@ const PuzzleCore = (() => {
       if(event.key==='Escape'){event.preventDefault();cancelGesture();return}
       if(event.key==='Enter'||event.key===' '){event.preventDefault();finish(0,0,true);return}
       const directions={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
-      if(directions[event.key]){event.preventDefault();const piece=state.pieces[drag.id],{x:dx,y:dy}=logicalPoint(...directions[event.key]),step=event.shiftKey?2:12;piece.x+=dx*step;piece.y+=dy*step;PuzzleCore.clamp(piece,geometry);position(elements.get(piece.id),piece)}
+      if(directions[event.key]){event.preventDefault();const piece=state.pieces[drag.id],{x:dx,y:dy}=logicalPoint(...directions[event.key]),step=event.shiftKey?2:12;piece.x+=dx*step;piece.y+=dy*step;PuzzleCore.clamp(piece,geometry);paintDrag(piece)}
     }else if(event.key==='Enter'||event.key===' '){
       const node=event.target.closest('[data-piece-id]');if(!node)return;event.preventDefault();const id=Number(node.dataset.pieceId),rect=node.getBoundingClientRect();begin(id,rect.left+rect.width/2,rect.top+rect.height/2,node.closest('.tray-slot')?'tray':'board',true);workspace.focus({preventScroll:true});
     }
