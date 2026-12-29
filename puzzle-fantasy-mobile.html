@@ -347,6 +347,17 @@ html.game-turned{overflow:hidden}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+#selection .catalog-header{grid-template-columns:48px 1fr auto}
+.balance{display:inline-flex;align-items:center;gap:5px;color:#ffe4a3;border-radius:22px;padding:4px 9px;background:#162b25;font-size:15px}
+.balance:before{content:'';width:15px;height:15px;border-radius:50%;background:linear-gradient(140deg,#fff4ae,#f0a528);border:2px solid #ffdc70;box-shadow:inset 0 0 0 1px #b86f17,0 2px #99591d}
+.puzzle-photo small{display:block;font-size:12px;padding:3px;color:#ffdda0}
+.puzzle-photo:disabled{cursor:default;background:#3d5147}
+.unavailable{display:grid;place-items:center;aspect-ratio:1.53;background:#203c32;color:#e5c78b;font-size:28px;border-radius:7px}
+#shop{max-height:90dvh;direction:rtl}
+#shop-image{width:100%;max-height:30dvh;object-fit:contain;border-radius:9px}
+#shop p,#earn,#storage-error{margin:6px auto;font-size:14px;line-height:1.7;color:#ffedbe}
+#earn{font-weight:bold}
+.result-card{max-height:90%;overflow:auto}
 </style>
 </head>
 <body>
@@ -389,11 +400,23 @@ html.game-turned{overflow:hidden}
     <header class="catalog-header">
       <button class="wood icon-button" id="selection-back" type="button" aria-label="بازگشت به دسته‌بندی‌ها"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button>
       <h1 id="selection-title" tabindex="-1"></h1>
+      <output aria-label="موجودی سکه" class="balance"></output>
     </header>
     <div class="piece-modes" role="group" aria-label="تعداد قطعه">
       <button class="wood piece-mode" type="button" data-piece-count="16" aria-pressed="true">۱۶ تکه‌ای</button>
       <button class="wood piece-mode" type="button" data-piece-count="30" aria-pressed="false">۳۰ تکه‌ای</button>
     </div>
+    <p id="storage-error" role="alert" hidden>ذخیره‌سازی سکه و خرید در دسترس نیست. <button class="wood secondary" id="retry-wallet">تلاش دوباره</button></p>
+    <p id="damaged" role="alert" hidden>یک ذخیرهٔ معلق خوانده نشد و برای بازیابی نگه داشته شد.</p>
+    <dialog id="shop" class="game-dialog pause-dialog" aria-labelledby="shop-title">
+      <h2 id="shop-title"></h2>
+      <img id="shop-image" alt="">
+      <p id="cost"></p>
+      <p>موجودی <b class="balance"></b> سکه</p>
+      <p id="shop-note" role="status"></p>
+      <button class="wood secondary" id="buy"></button>
+      <button class="wood secondary" id="cancel-buy">بازگشت به گالری</button>
+    </dialog>
     <div id="puzzle-gallery" class="puzzle-gallery"></div>
   </section>
 
@@ -423,6 +446,8 @@ html.game-turned{overflow:hidden}
       <img class="result-mark" data-brand-mark alt="" width="49" height="49">
       <h1 id="result-title" tabindex="-1">پازل کامل شد</h1>
       <p class="result-time"><span>زمان تکمیل</span><time id="result-time" dir="ltr"></time></p>
+      <p role="status" id="earn"></p>
+      <button class="wood secondary" id="retry" hidden>تلاش دوباره</button>
       <div class="result-actions">
         <button id="result-next" class="wood primary" type="button" hidden>پازل بعدی<svg class="icon" aria-hidden="true"><use href="#i-forward"/></svg></button>
         <button id="result-back" class="wood secondary" type="button">بازگشت به پازل‌ها</button>
@@ -575,7 +600,7 @@ function pictureCard(imageSource,title,className,lazy=false){
     image.loading='lazy';
     image.decoding='async';
   }
-  image.src=imageSource;
+  if(imageSource)image.src=imageSource;
   image.alt='';
   image.width=360;
   image.height=240;
@@ -613,6 +638,83 @@ for(const category of puzzleCategories){
 }
 </script><script>
 /* Pure geometry/state functions; coordinates never depend on screen pixels. */
+const Economy = (() => {
+  const validId=value=>typeof value==='string'&&/^[a-z0-9-]+$/.test(value);
+  const positive=value=>Number.isSafeInteger(value)&&value>0;
+
+  // Receipts are authoritative. Rebuild the cached projections on every read.
+  function project(receipts){
+    if(!Array.isArray(receipts))throw Error('Invalid receipts');
+    const wallet={version:1,balance:0,owned:[],first:[],receipts:[]};
+    const seen=new Set();
+    for(const receipt of receipts){
+      if(!validId(receipt.id)||seen.has(receipt.key))throw Error('Invalid receipt');
+      seen.add(receipt.key);
+      if(!apply(wallet,receipt)||wallet.receipts.at(-1).amount!==receipt.amount)
+        throw Error('Inconsistent receipt');
+    }
+    return wallet;
+  }
+  function apply(wallet,op){
+    const {id,key,count,kind}=op;
+    if(!validId(id))throw Error('Invalid puzzle');
+    let amount;
+    if(kind==='solve'&&[16,30].includes(count)&&validId(op.round)&&key==='solve:'+op.round){
+      const mode=id+':'+count;
+      const first=!wallet.first.includes(mode);
+      amount=(first?10:2)*(count===30?2:1);
+      if(first)wallet.first.push(mode);
+    }else if(kind==='buy'&&key==='buy:'+id&&positive(op.price)){
+      if(wallet.owned.includes(id)||wallet.balance<op.price)return false;
+      amount=-op.price;
+      wallet.owned.push(id);
+    }else throw Error('Invalid operation');
+    if(!Number.isSafeInteger(wallet.balance+amount))throw Error('Invalid balance');
+    wallet.balance+=amount;
+    wallet.receipts.push({...op,amount});
+    return true;
+  }
+  function update(raw,op){
+    if(raw!==undefined&&raw?.version!==1)throw Error('Unknown wallet');
+    if(raw&&raw.receipts?.length===0&&(raw.balance||raw.first?.length||raw.owned?.length))
+      throw Error('Missing receipts');
+    const wallet=project(raw===undefined?[]:raw.receipts);
+    if(op&&!wallet.receipts.some(r=>r.key===op.key))apply(wallet,op);
+    return wallet;
+  }
+  function solve(state,count){
+    if(!state.complete||state.pieces.length!==count||!state.pieces.every(p=>p.zone==='placed')||
+       new Set(state.pieces.map(p=>p.id)).size!==count||!validId(state.round))return null;
+    return {kind:'solve',id:state.puzzleId,count,round:state.round,key:'solve:'+state.round};
+  }
+  function transact(op){
+    return new Promise((resolve,reject)=>{
+      const request=indexedDB.open('puzzle-coins',1);
+      request.onupgradeneeded=()=>request.result.createObjectStore('wallet');
+      let blocked=false;
+      request.onerror=request.onblocked=()=>{blocked=true;reject(Error('Wallet unavailable'))};
+      request.onsuccess=()=>{
+        const db=request.result;
+        if(blocked){db.close();return}
+        try{
+          const tx=db.transaction('wallet',op?'readwrite':'readonly',{durability:'strict'});
+          const store=tx.objectStore('wallet'),read=store.get('account');
+          let wallet;
+          tx.onabort=()=>reject(Error('Wallet aborted'));
+          tx.oncomplete=()=>resolve(wallet);
+          read.onsuccess=()=>{
+            try{
+              wallet=update(read.result,op);
+              if(op)store.put(wallet,'account');
+            }catch{tx.abort()}
+          };
+        }catch(error){reject(error)}
+        finally{db.close()}
+      };
+    });
+  }
+  return {update,solve,transact};
+})();
 const PuzzleCore = (() => {
   const WIDTH = 800;
   const modes = {16:{cols:4,rows:4},30:{cols:6,rows:5}};
@@ -806,20 +908,22 @@ const PuzzleCore = (() => {
       for(const id of sorted)used.add(id);
     }
   }
-  function restore(raw,puzzleId,g){
+  function restore(raw,puzzleId,g,onInvalid){
+    const invalid=()=>{if(raw!=null)onInvalid?.();return fresh};
     const fresh=create(puzzleId,g),count=g.pieceCount;
     const validId=id=>Number.isInteger(id)&&id>=0&&id<count;
     const validOrder=Array.isArray(raw?.order)&&raw.order.length===count&&
       new Set(raw.order).size===count&&raw.order.every(validId);
     if(!raw||raw.version!==fresh.version||raw.puzzleId!==puzzleId||
        (count===30&&raw.pieceCount!==count)||!Array.isArray(raw.pieces)||
-       raw.pieces.length!==count||!validOrder)return fresh;
+       raw.pieces.length!==count||!validOrder)return invalid();
     const ids=new Set();
     for(const piece of raw.pieces){
       if(!piece||!validId(piece.id)||ids.has(piece.id)||
-         !['tray','free','placed'].includes(piece.zone)||!Number.isFinite(piece.x)||!Number.isFinite(piece.y))return fresh;
+         !['tray','free','placed'].includes(piece.zone)||!Number.isFinite(piece.x)||!Number.isFinite(piece.y))return invalid();
       ids.add(piece.id);
     }
+    if(typeof raw.round==='string'&&/^[a-z0-9-]+$/.test(raw.round))fresh.round=raw.round;
     fresh.pieces=raw.pieces.map(({id,zone,x,y})=>{
       const piece={id,zone,x,y};
       if(zone==='placed')Object.assign(piece,target(piece,g));
@@ -908,6 +1012,131 @@ const PuzzleCore = (() => {
     selectedPieceCount=pieceCount;
     for(const option of modeButtons)option.setAttribute('aria-pressed',String(option===button));
   });
+  const shop=$('shop'),buy=$('buy'),retry=$('retry');
+  const prefix='puzzle-pending:';
+  const pendingRounds=new Map(),inFlight=new Set();
+  let wallet=null,failed=false,offer=null,revision=0,channel;
+  const money=n=>persianDigits(n)+' سکه';
+  const owned=item=>wallet?.owned.includes(item.id);
+  const playable=item=>!item.access||(item.enabled&&owned(item));
+  function paintWallet(){
+    for(const node of document.querySelectorAll('.balance'))
+      node.textContent=failed?'خطا':wallet?persianDigits(wallet.balance):'…';
+    $('storage-error').hidden=!failed;
+    for(const card of $('puzzle-gallery').children){
+      const item=puzzles.find(p=>p.id===card.dataset.puzzleId);
+      card.querySelector('small').textContent=!item.access?'رایگان':!item.enabled?'فعلاً در دسترس نیست':
+        owned(item)?'ویژه • باز شده':'🔒 '+money(item.price);
+    }
+    if(shop.open)paintOffer();
+    if(activeSession&&state?.complete){
+      const receipt=wallet?.receipts.find(r=>r.key==='solve:'+state.round);
+      const waiting=inFlight.has(prefix+state.round);
+      $('earn').textContent=receipt?'\u2066+'+persianDigits(receipt.amount)+'\u2069 سکه  •  موجودی '+money(wallet.balance):
+        waiting?'در حال ثبت سکه…':'سکه ثبت نشد. ذخیره‌سازی را بررسی و دوباره تلاش کن.';
+      retry.hidden=!!receipt||waiting;
+      $('result-next').hidden=!nextPuzzle();
+    }
+  }
+  async function commit(op){
+    const ticket=++revision;
+    try{
+      const current=await Economy.transact(op);
+      if(ticket===revision||!wallet||current.receipts.length>wallet.receipts.length)wallet=current;
+      if(ticket===revision)failed=false;
+      if(op)try{channel?.postMessage('changed')}catch{}
+      return current;
+    }catch{
+      if(ticket===revision)failed=true;
+      return null;
+    }finally{paintWallet()}
+  }
+  try{
+    channel=new BroadcastChannel('puzzle-coins');
+    channel.onmessage=()=>commit();
+  }catch{}
+  async function redeem(snapshot,count){
+    const op=Economy.solve(snapshot,count);
+    if(!op)return;
+    const key=prefix+op.round;
+    if(inFlight.has(key))return;
+    inFlight.add(key);
+    paintWallet();
+    pendingRounds.set(key,{snapshot,count});
+    try{localStorage.setItem(key,JSON.stringify({snapshot,count}))}catch{}
+    const current=await commit(op);
+    inFlight.delete(key);
+    paintWallet();
+    if(current?.receipts.some(r=>r.key===op.key)){
+      pendingRounds.delete(key);
+      try{localStorage.removeItem(key)}catch{}
+    }
+  }
+  async function recover(){
+    const jobs=new Map(pendingRounds);
+    let damaged=false;
+    try{
+      for(const key of Object.keys(localStorage).filter(k=>k.startsWith(prefix))){
+        try{
+          const {snapshot,count}=JSON.parse(localStorage.getItem(key));
+          if(![16,30].includes(count)||!puzzles.some(p=>p.id===snapshot.puzzleId))throw Error();
+          const saved=PuzzleCore.restore(snapshot,snapshot.puzzleId,PuzzleCore.geometry(1.5,count));
+          if(key!==prefix+saved.round||!Economy.solve(saved,count))throw Error();
+          jobs.set(key,{snapshot:saved,count});
+        }catch{damaged=true}
+      }
+    }catch{/* IndexedDB may still be available. */}
+    await commit();
+    for(const {snapshot,count} of jobs.values())await redeem(snapshot,count);
+    $('damaged').hidden=!damaged;
+  }
+  retry.onclick=$('retry-wallet').onclick=recover;
+  window.addEventListener('pageshow',recover);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)recover()});
+  function paintOffer(){
+    const {item,busy,error}=offer;
+    const missing=item.price-(wallet?.balance??0);
+    $('cost').textContent='قیمت '+money(item.price);
+    $('shop-note').textContent=error||(failed?'خرید تا بازگشت ذخیره‌سازی ممکن نیست':
+      !wallet?'در حال بررسی…':owned(item)?'طرح باز شده است':missing>0?money(missing)+' کم داری':'');
+    buy.hidden=!wallet||failed||(!owned(item)&&missing>0);
+    buy.disabled=busy;
+    buy.textContent=owned(item)?'بازی کردن':'باز کردن با '+money(item.price);
+    offer.price=item.price;
+  }
+  function choose(item,button){
+    if(playable(item))return startGame(item,selectedPieceCount,button);
+    if(!item.enabled)return;
+    offer={item,button,busy:false};
+    $('shop-title').textContent=item.title;
+    $('shop-image').src=item.image;
+    paintOffer();
+    shop.showModal();
+    commit();
+  }
+  $('cancel-buy').onclick=()=>shop.close();
+  shop.onclick=e=>{
+    const b=shop.getBoundingClientRect();
+    if(e.target===shop&&(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom))shop.close();
+  };
+  buy.onclick=async()=>{
+    const current=offer,{item,button,price}=current;
+    if(current.busy||!shop.open)return;
+    if(owned(item)){shop.close();return startGame(item,selectedPieceCount,button)}
+    current.busy=buy.disabled=true;
+    current.error='';
+    try{
+      await Promise.all([item.image,item.playImage].map(async src=>{
+        const img=new Image();img.src=src;await img.decode();
+      }));
+      if(!shop.open||offer!==current||!item.enabled||price!==item.price)return;
+      await commit({kind:'buy',key:'buy:'+item.id,id:item.id,price});
+    }catch{current.error='تصویر باز نشد. دوباره تلاش کن.'}
+    finally{
+      current.busy=false;
+      if(offer===current&&shop.open)paintOffer();
+    }
+  };
   window.openSelection=function(categoryId,trigger){
     const category=puzzleCategories.find(item=>item.id===categoryId);if(!category)return;
     ++loadToken;categoryFocus=trigger;categoryScroll=categoryScreen.scrollTop;appState.selectedCategoryId=categoryId;
@@ -916,9 +1145,17 @@ const PuzzleCore = (() => {
     for(const item of puzzles.filter(puzzle=>puzzle.categoryId===categoryId)){
       const button=pictureCard(item.image,item.title,'puzzle-photo',item.source==='bundled');
       button.dataset.puzzleId=item.id;
-      button.addEventListener('click',()=>startGame(item,selectedPieceCount,button));
+      if(item.access&&!item.enabled){
+        const placeholder=document.createElement('div');
+        placeholder.className='unavailable';placeholder.textContent='✦';
+        button.querySelector('img').replaceWith(placeholder);
+        button.disabled=true;
+      }
+      button.append(document.createElement('small'));
+      button.addEventListener('click',()=>choose(item,button));
       gallery.append(button);
     }
+    paintWallet();commit();
     show(selection,'selection');$('selection-title').focus({preventScroll:true});
   };
   function backToCategories(){
@@ -954,7 +1191,7 @@ const PuzzleCore = (() => {
   }
   function nextPuzzle(){
     const items=puzzles.filter(puzzle=>puzzle.categoryId===selectedPuzzle.categoryId);
-    return items[items.findIndex(puzzle=>puzzle.id===selectedPuzzle.id)+1];
+    return items.slice(items.indexOf(selectedPuzzle)+1).find(playable);
   }
   function queueResult(){
     if(resultShown||completionTimer!==null||!state.complete||!state.pieces.every(piece=>piece.zone==='placed'))return;
@@ -967,7 +1204,7 @@ const PuzzleCore = (() => {
       $('result-time').textContent=formatTime(state.finalElapsedMs);
       $('result-next').hidden=!nextPuzzle();
       game.classList.add('is-complete');
-      result.hidden=false;
+      result.hidden=false;paintWallet();
       appState.screen='result';
       layoutBoard();
       $('result-title').focus({preventScroll:true});
@@ -988,7 +1225,7 @@ const PuzzleCore = (() => {
     startGame(next,activeSession.pieceCount,$('puzzle-gallery').querySelector(`[data-puzzle-id="${next.id}"]`));
   }
   $('result-next').addEventListener('click',resultNext);$('result-back').addEventListener('click',resultBack);
-  const memory=new Map();
+  const memory=new Map(),unsaved=new Set();
   function remember(){
     if(!state||!activeSession)return;
     checkpointTime();
@@ -998,14 +1235,38 @@ const PuzzleCore = (() => {
     const pieces=drag?state.pieces.map(piece=>drag.origins.get(piece.id)??piece):state.pieces;
     const saved=JSON.stringify({...state,pieces});
     memory.set(activeSession.key,JSON.parse(saved));
-    try{localStorage.setItem(activeSession.key,saved)}catch{/* In-memory play still works when storage is disabled. */}
+    if(activeSession.readOnly){unsaved.add(activeSession.key);return}
+    try{
+      const stored=localStorage.getItem(activeSession.key);
+      const previous=stored===activeSession.backup?null:JSON.parse(stored);
+      // A stale tab must not replace a newer round or reopen a completed one.
+      if(previous?.round&&previous.round!==state.round&&previous.round!==activeSession.replaces)return;
+      if(previous?.round===state.round&&previous.complete&&!state.complete)return;
+      localStorage.setItem(activeSession.key,saved);
+      activeSession.replaces=null;
+      unsaved.delete(activeSession.key);
+    }catch{unsaved.add(activeSession.key)}
   }
   function restore(session,g){
-    let raw=memory.get(session.key);
-    if(!raw)try{raw=JSON.parse(localStorage.getItem(session.key))}catch{}
-    return PuzzleCore.restore(raw,session.puzzleId,g);
+    let raw,source;
+    function preserve(){
+      try{
+        localStorage.setItem('puzzle-backup:'+session.key+':'+Date.now(),source);
+        session.backup=source;
+        notify('ذخیره خوانده نشد. نسخهٔ پشتیبان نگه داشته شد.');
+      }catch{
+        session.readOnly=true;
+        notify('ذخیره خوانده نشد. این دور فقط در حافظه می‌ماند.');
+      }
+    }
+    try{source=localStorage.getItem(session.key);raw=JSON.parse(source)}catch{if(source!=null)preserve()}
+    if(unsaved.has(session.key))raw=memory.get(session.key);
+    session.replaces=raw?.round;
+    raw??=memory.get(session.key);
+    return PuzzleCore.restore(raw,session.puzzleId,g,preserve);
   }
   async function startGame(puzzle,pieceCount,trigger){
+    if(!puzzles.includes(puzzle)||!playable(puzzle)){resultNavigationLocked=false;return}
     const token=++loadToken;
     const session={puzzleId:puzzle.id,pieceCount,key:PuzzleCore.storageKey(puzzle.id,pieceCount)};
     const image=new Image();
@@ -1042,6 +1303,7 @@ const PuzzleCore = (() => {
     layoutBoard();
     state=restore(session,geometry);
     if(state.complete)state=PuzzleCore.create(puzzle.id,geometry);
+    state.round??=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
     tray.scrollLeft=0;
     tray.scrollTop=0;
     render();
@@ -1346,7 +1608,11 @@ const PuzzleCore = (() => {
       node=elements.get(id);
     }
     updatePieceCount();
-    if(state.complete)stopClock();
+    if(state.complete){
+      stopClock();
+      state.finalElapsedMs=state.elapsedMs;
+      redeem(state,activeSession.pieceCount);
+    }
     remember();
     if(state.complete)queueResult();
     else if(keyboard)node.focus({preventScroll:true});

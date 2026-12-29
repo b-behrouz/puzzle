@@ -21,7 +21,8 @@ test('all shipped JavaScript parses', () => {
 });
 
 test('the 60 unique images follow the exact catalog and keep all seven originals', () => {
-  const { puzzles, categories } = copy(vm.runInNewContext(scripts[0] + '\n({puzzles,categories:puzzleCategories});'));
+  const { puzzles: all, categories } = copy(vm.runInNewContext(scripts[0] + '\n({puzzles,categories:puzzleCategories});'));
+  const puzzles = all.filter(item => !item.access);
   assert.deepEqual(categories.map(item => item.id), ['nature','animals','travel','food','flowers','architecture']);
   assert.deepEqual(categories, catalog.categories.map(({id,title}) => ({id,title})));
   assert.equal(puzzles.length, 60);
@@ -368,4 +369,74 @@ test('approved identity is consistent in web, Capacitor and Android', () => {
   assert.ok(strings.includes(`<string name="title_activity_main">${config.appName}</string>`));
   assert.ok(strings.includes(`<string name="package_name">${config.appId}</string>`));
   assert.ok(strings.includes(`<string name="custom_url_scheme">${config.appId}</string>`));
+});
+
+const economy=vm.runInNewContext(coreSource+'\nEconomy;');
+function solved(id,count,round){
+  const state=core.create(id,core.geometry(1.5,count));
+  state.round=round;
+  state.complete=true;
+  for(const p of state.pieces)p.zone='placed';
+  return economy.solve(state,count);
+}
+const purchase=(id,price)=>({kind:'buy',key:'buy:'+id,id,price});
+
+test('independent modes, repeats, and replay after reopening',()=>{
+  let wallet;
+  for(const [i,count] of [16,30,16,30].entries()){
+    const op=solved(id,count,'round-'+i);
+    wallet=economy.update(wallet,op);
+    assert.deepEqual(copy(economy.update(copy(wallet),op)),copy(wallet));
+  }
+  assert.equal(wallet.balance,36);
+  assert.equal(wallet.first.length,2);
+  assert.deepEqual(copy(wallet.receipts.map(r=>r.amount)),[10,20,2,4]);
+});
+
+test('three solves, exact purchase, duplicate purchase and insufficient funds',()=>{
+  let wallet=economy.update();
+  for(const puzzle of ['a','b','c'])wallet=economy.update(wallet,solved(puzzle,16,puzzle));
+  assert.equal(wallet.balance,30);
+  const item=catalog.categories[0].premium[0];
+  wallet=economy.update(wallet,purchase(item.id,item.price));
+  assert.equal(wallet.balance,0);
+  wallet=economy.update(wallet,solved(item.id,30,'premium-round'));
+  wallet=economy.update(wallet,purchase(item.id,10));
+  assert.equal(wallet.balance,20);
+  for(const [name,price] of [['x',12],['y',8],['z',1]])wallet=economy.update(wallet,purchase(name,price));
+  assert.deepEqual(copy(wallet.owned),[item.id,'x','y']);
+  assert.equal(wallet.balance,0);
+});
+
+test('only complete, identified rounds qualify and restore keeps their identity',()=>{
+  const g=core.geometry(1.5,16),s=core.create(id,g);
+  s.complete=true;
+  s.round='pending-1';
+  assert.equal(economy.solve(s,16),null);
+  for(const piece of s.pieces)piece.zone='placed';
+  const restored=core.restore(copy(s),id,g);
+  assert.equal(economy.solve(restored,16).key,'solve:pending-1');
+  delete s.round;
+  assert.equal(economy.solve(core.restore(s,id,g),16),null);
+});
+
+test('recover projections from receipts and reject a damaged ledger',()=>{
+  const w=economy.update(undefined,solved(id,16,'r'));
+  w.balance=-10;
+  assert.equal(economy.update(w).balance,10);
+  w.receipts[0].amount=500;
+  assert.throws(()=>economy.update(w));
+  assert.throws(()=>economy.update({version:1}));
+  assert.throws(()=>economy.update(null));
+});
+
+test('premium cards follow the free games and require valid prices and matching assets',()=>{
+  const cards=vm.runInNewContext(scripts[0]+'\npuzzles.slice(60)');
+  assert.deepEqual(copy(cards.map(c=>c.price)),[30,45,60,75,90,120]);
+  assert.ok(cards.every(c=>c.access==='premium'&&(c.enabled?c.image&&c.playImage:!c.image&&!c.playImage)));
+  const invalid=copy(catalog),entry=invalid.categories[0].premium[0];
+  entry.price=-1;
+  assert.throws(()=>buildGameHtml({catalog:invalid}),/Invalid premium/);
+  entry.price=30;entry.enabled=true;entry.sha256='bad';
+  assert.throws(()=>buildGameHtml({catalog:invalid}),/ENOENT|does not match/);
 });

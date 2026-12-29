@@ -195,6 +195,27 @@
             "sha256": "cdafa79dd3086c14fb0f45f019192cb67ae8cbd033d06a11f6a96172e94de0e9"
           }
         }
+      ],
+      "premium": [
+        {
+          "id": "premium-nature-mist-valley",
+          "title": "درهٔ مه‌آلود",
+          "access": "premium",
+          "price": 30,
+          "enabled": false,
+          "file": "images/nature/premium-nature-mist-valley.webp",
+          "width": 504,
+          "height": 336,
+          "bytes": null,
+          "sha256": null,
+          "playImage": {
+            "file": "play/nature/premium-nature-mist-valley.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": null,
+            "sha256": null
+          }
+        }
       ]
     },
     {
@@ -365,6 +386,27 @@
             "height": 1008,
             "bytes": 217112,
             "sha256": "439e1bfea6249f17e5f0918c9d4d9e46d0bf770de026893a8541a4f901d8b005"
+          }
+        }
+      ],
+      "premium": [
+        {
+          "id": "premium-animals-snow-leopard",
+          "title": "پلنگ برفی",
+          "access": "premium",
+          "price": 45,
+          "enabled": false,
+          "file": "images/animals/premium-animals-snow-leopard.webp",
+          "width": 504,
+          "height": 336,
+          "bytes": null,
+          "sha256": null,
+          "playImage": {
+            "file": "play/animals/premium-animals-snow-leopard.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": null,
+            "sha256": null
           }
         }
       ]
@@ -546,6 +588,27 @@
             "sha256": "1eb0719c69e8c04377e47b34ec4ed9c0f3e3915e3ae9e5691c4f798e9de40894"
           }
         }
+      ],
+      "premium": [
+        {
+          "id": "premium-travel-blue-alley",
+          "title": "کوچهٔ آبی",
+          "access": "premium",
+          "price": 60,
+          "enabled": false,
+          "file": "images/travel/premium-travel-blue-alley.webp",
+          "width": 504,
+          "height": 336,
+          "bytes": null,
+          "sha256": null,
+          "playImage": {
+            "file": "play/travel/premium-travel-blue-alley.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": null,
+            "sha256": null
+          }
+        }
       ]
     },
     {
@@ -723,6 +786,27 @@
             "height": 1008,
             "bytes": 210432,
             "sha256": "95a7e76621fdd5ead43a6a35d26ce0954ef521ace9b5547dfb90ba4a21e54d27"
+          }
+        }
+      ],
+      "premium": [
+        {
+          "id": "premium-food-yalda-table",
+          "title": "سفرهٔ یلدا",
+          "access": "premium",
+          "price": 75,
+          "enabled": false,
+          "file": "images/food/premium-food-yalda-table.webp",
+          "width": 504,
+          "height": 336,
+          "bytes": null,
+          "sha256": null,
+          "playImage": {
+            "file": "play/food/premium-food-yalda-table.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": null,
+            "sha256": null
           }
         }
       ]
@@ -904,6 +988,27 @@
             "sha256": "bd90e63b12d42c7b813f4019305d496389028df7111a2e92e903bc03c220a625"
           }
         }
+      ],
+      "premium": [
+        {
+          "id": "premium-flowers-dawn-bloom",
+          "title": "گل‌های سپیده‌دم",
+          "access": "premium",
+          "price": 90,
+          "enabled": false,
+          "file": "images/flowers/premium-flowers-dawn-bloom.webp",
+          "width": 504,
+          "height": 336,
+          "bytes": null,
+          "sha256": null,
+          "playImage": {
+            "file": "play/flowers/premium-flowers-dawn-bloom.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": null,
+            "sha256": null
+          }
+        }
       ]
     },
     {
@@ -1081,6 +1186,27 @@
             "height": 1008,
             "bytes": 259560,
             "sha256": "ee89ba203cc0dde688cc747de596dea7390dd7b837c42639551ddb2a93f0c499"
+          }
+        }
+      ],
+      "premium": [
+        {
+          "id": "premium-architecture-turquoise-court",
+          "title": "حیاط فیروزه‌ای",
+          "access": "premium",
+          "price": 120,
+          "enabled": false,
+          "file": "images/architecture/premium-architecture-turquoise-court.webp",
+          "width": 504,
+          "height": 336,
+          "bytes": null,
+          "sha256": null,
+          "playImage": {
+            "file": "play/architecture/premium-architecture-turquoise-court.webp",
+            "width": 1512,
+            "height": 1008,
+            "bytes": null,
+            "sha256": null
           }
         }
       ]
